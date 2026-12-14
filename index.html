@@ -181,7 +181,7 @@ a{color:inherit;text-decoration:none;}
 <script>
 const CONFIG = {
   LOGO_URL: "",
-  API_URL: "https://script.google.com/macros/s/AKfycbxhy2wxeorygo_nyN4DbAiz31w9trgC1gWTHe2RSRNsBFIMQIjDlvgiHIXFL28tM5pTrA/exec"
+  API_URL: "https://script.google.com/macros/s/AKfycbwCcNddafEwHYRoSTvx-O0t63YPBnBBEhdxeSIGUeCOYzFzxPXHRzMpSe0neEdrlbtBTQ/exec"
 };
 if (CONFIG.LOGO_URL) {
   const img = document.getElementById('logoImg');
@@ -246,7 +246,7 @@ async function loadCourses() {
   const grid = document.getElementById('coursesGrid');
   let cursos = null;
   
-  const result = await apiCall('getCourses', {});
+  const result = await apiCall('getCourses', { includeAll: 'false' });
   if (result.ok && result.cursos && result.cursos.length > 0) {
     cursos = result.cursos;
   } else {

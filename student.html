@@ -15,14 +15,18 @@ a{color:inherit;text-decoration:none;}
 .sidebar{background:#fff;border-right:1px solid var(--border);padding:24px 20px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;}
 .logo{display:flex;align-items:center;gap:8px;font-family:'Lora',serif;font-size:22px;font-weight:700;color:var(--blue);margin-bottom:32px;padding:0 8px;}
 .logo img{height:36px;object-fit:contain;}
+.user-badge{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border-radius:10px;margin-bottom:20px;}
+.user-avatar{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0;overflow:hidden;}
+.user-avatar img{width:100%;height:100%;object-fit:cover;}
+.user-badge-info{flex:1;min-width:0;}
+.user-badge-info .name{font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.user-badge-info .email{color:var(--gray);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .menu{list-style:none;flex:1;}
-.menu li a,.menu li button{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:8px;font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px;cursor:pointer;border:none;background:transparent;width:100%;text-align:left;font-family:inherit;}
-.menu li a:hover,.menu li button:hover{background:var(--bg);}
-.menu li a.active,.menu li button.active{background:#EFF6FF;color:var(--blue);font-weight:600;}
+.menu li button{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:8px;font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px;cursor:pointer;border:none;background:transparent;width:100%;text-align:left;font-family:inherit;}
+.menu li button:hover{background:var(--bg);}
+.menu li button.active{background:#EFF6FF;color:var(--blue);font-weight:600;}
 .menu svg{width:18px;height:18px;}
 .sidebar-footer{padding-top:16px;border-top:1px solid var(--border);font-size:13px;}
-.sidebar-footer .user-name{font-weight:600;margin-bottom:2px;}
-.sidebar-footer .user-email{color:var(--gray);font-size:12px;margin-bottom:12px;}
 .logout-btn{color:#DC2626;font-size:13px;font-weight:600;cursor:pointer;background:none;border:none;font-family:inherit;padding:0;}
 .main{padding:32px 40px;max-width:1200px;}
 .main h1{font-size:32px;margin-bottom:8px;}
@@ -52,7 +56,17 @@ a{color:inherit;text-decoration:none;}
 .forum-text{font-size:14px;margin-top:4px;}
 .forum-input{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px;resize:vertical;min-height:80px;margin-bottom:8px;}
 .cert-box{background:#F0FDF4;border:1px solid #86EFAC;border-radius:12px;padding:20px;margin-top:16px;color:#065F46;}
-@media(max-width:900px){.layout{grid-template-columns:1fr;}.sidebar{position:static;height:auto;}.main{padding:20px;}}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px;}
+.form-group textarea{resize:vertical;min-height:80px;}
+.profile-header{display:flex;align-items:center;gap:24px;padding-bottom:24px;border-bottom:1px solid var(--border);margin-bottom:24px;}
+.profile-avatar{width:100px;height:100px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;overflow:hidden;flex-shrink:0;}
+.profile-avatar img{width:100%;height:100%;object-fit:cover;}
+.profile-info h2{font-size:24px;margin-bottom:4px;}
+.profile-info .role{color:var(--blue);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.profile-info .bio{color:var(--gray);font-size:14px;max-width:500px;}
+@media(max-width:900px){.layout{grid-template-columns:1fr;}.sidebar{position:static;height:auto;}.main{padding:20px;}.profile-header{flex-direction:column;text-align:center;}}
 </style>
 </head>
 <body>
@@ -63,6 +77,13 @@ a{color:inherit;text-decoration:none;}
       <img id="logoImg" src="" alt="Punke" style="display:none;">
       <span id="logoText">Punke</span>
     </a>
+    <div class="user-badge">
+      <div class="user-avatar" id="userAvatar">E</div>
+      <div class="user-badge-info">
+        <div class="name" id="userName">Estudiante</div>
+        <div class="email" id="userEmail">-</div>
+      </div>
+    </div>
     <ul class="menu">
       <li><button class="active" data-tab="courses">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h6l4 4h10v12H2z"/></svg>Mis cursos
@@ -73,10 +94,11 @@ a{color:inherit;text-decoration:none;}
       <li><button data-tab="certificates">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M8.5 13.5L7 22l5-3 5 3-1.5-8.5"/></svg>Constancias
       </button></li>
+      <li><button data-tab="profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Mi perfil
+      </button></li>
     </ul>
     <div class="sidebar-footer">
-      <div class="user-name" id="userName">Estudiante</div>
-      <div class="user-email" id="userEmail">-</div>
       <button class="logout-btn" onclick="logout()">Cerrar sesión</button>
     </div>
   </aside>
@@ -85,14 +107,12 @@ a{color:inherit;text-decoration:none;}
     <div id="tab-courses" class="tab-content active">
       <h1>Mis cursos</h1>
       <p class="subtitle">Continúa tu aprendizaje donde lo dejaste.</p>
-      <div id="myCoursesContainer">
-        <div class="empty">Cargando...</div>
-      </div>
+      <div id="myCoursesContainer"><div class="empty">Cargando...</div></div>
     </div>
 
     <div id="tab-forum" class="tab-content">
       <h1>Foro del curso</h1>
-      <p class="subtitle">Comparte tus dudas y conocimientos con otros estudiantes.</p>
+      <p class="subtitle">Comparte tus dudas y conocimientos.</p>
       <div class="card">
         <select id="forumCourseSelect" style="padding:10px;border:1px solid #E5E7EB;border-radius:8px;font-family:inherit;margin-bottom:16px;width:100%;"></select>
         <div id="forumMessages"></div>
@@ -106,11 +126,66 @@ a{color:inherit;text-decoration:none;}
       <p class="subtitle">Aquí encontrarás los certificados de tus cursos aprobados.</p>
       <div id="certificatesContainer"></div>
     </div>
+
+    <div id="tab-profile" class="tab-content">
+      <h1>Mi perfil</h1>
+      <p class="subtitle">Actualiza tu información personal.</p>
+      <div class="card">
+        <div class="profile-header">
+          <div class="profile-avatar" id="profileAvatar">E</div>
+          <div class="profile-info">
+            <h2 id="profileName">Estudiante</h2>
+            <div class="role">Estudiante</div>
+            <div class="bio" id="profileBio">Sin biografía</div>
+          </div>
+        </div>
+        <form id="profileForm">
+          <div class="form-group">
+            <label>Nombre completo</label>
+            <input type="text" id="pName">
+          </div>
+          <div class="form-group">
+            <label>Foto de perfil (URL de imagen)</label>
+            <input type="url" id="pPhoto" placeholder="https://.../foto.jpg">
+          </div>
+          <div class="form-group">
+            <label>Biografía</label>
+            <textarea id="pBio" placeholder="Cuéntanos sobre ti..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Fecha de nacimiento</label>
+            <input type="date" id="pBirth">
+          </div>
+          <div class="form-group">
+            <label>Tipo de documento</label>
+            <select id="pDocType">
+              <option value="">Selecciona</option>
+              <option value="CC">Cédula de ciudadanía</option>
+              <option value="TI">Tarjeta de identidad</option>
+              <option value="CE">Cédula de extranjería</option>
+              <option value="Pasaporte">Pasaporte</option>
+              <option value="DNI">DNI</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Número de documento</label>
+            <input type="text" id="pDocNum">
+          </div>
+          <div class="form-group">
+            <label>Teléfono</label>
+            <input type="tel" id="pPhone">
+          </div>
+          <button type="submit" class="btn btn-primary" style="padding:12px 28px;">Guardar cambios</button>
+          <div id="profileMsg" style="margin-top:12px;"></div>
+        </form>
+      </div>
+    </div>
   </main>
 </div>
 
 <script>
-const CONFIG = { LOGO_URL: "", API_URL: "https://script.google.com/macros/s/AKfycbxhy2wxeorygo_nyN4DbAiz31w9trgC1gWTHe2RSRNsBFIMQIjDlvgiHIXFL28tM5pTrA/exec" };
+const CONFIG = { LOGO_URL: "", API_URL: "https://script.google.com/macros/s/AKfycbwCcNddafEwHYRoSTvx-O0t63YPBnBBEhdxeSIGUeCOYzFzxPXHRzMpSe0neEdrlbtBTQ/exec" };
 if (CONFIG.LOGO_URL) {
   const img = document.getElementById('logoImg');
   img.src = CONFIG.LOGO_URL;
@@ -119,13 +194,20 @@ if (CONFIG.LOGO_URL) {
 }
 
 const userStr = localStorage.getItem('punke_user');
-if (!userStr) { location.href = 'auth.html'; }
+if (!userStr) location.href = 'auth.html';
 const user = JSON.parse(userStr || '{}');
-document.getElementById('userName').textContent = user.nombre || 'Estudiante';
-document.getElementById('userEmail').textContent = user.email || '';
-
 if (user.rol === 'admin') location.href = 'admin.html';
 if (user.rol === 'tutor') location.href = 'tutor.html';
+
+function updateUserDisplay() {
+  const cur = JSON.parse(localStorage.getItem('punke_user') || '{}');
+  document.getElementById('userName').textContent = cur.nombre || 'Estudiante';
+  document.getElementById('userEmail').textContent = cur.email || '-';
+  const avatarEl = document.getElementById('userAvatar');
+  if (cur.foto) avatarEl.innerHTML = `<img src="${cur.foto}" alt="">`;
+  else avatarEl.textContent = (cur.nombre || 'E').charAt(0).toUpperCase();
+}
+updateUserDisplay();
 
 document.querySelectorAll('.menu button[data-tab]').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -133,6 +215,7 @@ document.querySelectorAll('.menu button[data-tab]').forEach(btn => {
     document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'profile') loadProfile();
   });
 });
 
@@ -159,20 +242,18 @@ async function apiCall(action, data) {
     const body = new URLSearchParams({ action, ...data });
     const res = await fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' });
     return await res.json();
-  } catch(e) { return { ok:false, error:e.toString() }; }
+  } catch(e) { return { ok:false }; }
 }
 
 async function loadMyCourses() {
   let result = await apiCall('getMyCourses', { usuarioId: user.id });
   if (!result.ok) {
-    // Fallback demo
     const enr = JSON.parse(localStorage.getItem('punke_insc_' + user.id) || '[]');
     const localCourses = JSON.parse(localStorage.getItem('punke_courses') || '[]');
     const allCourses = { ...DEMO_COURSES };
     localCourses.forEach(c => allCourses[c.id] = c);
-    result = { ok:true, cursos: enr.map(e => ({ ...e, curso: allCourses[e.cursoId] || {} })), pendientes: [] };
+    result = { ok:true, cursos: enr.map(e => ({ ...e, curso: allCourses[e.cursoId] || {} })) };
   } else {
-    // Guardar en localStorage para consistencia
     const enr = result.cursos.map(c => ({
       cursoId: c.cursoId, progreso: Number(c.progreso) || 0,
       modulosCompletados: c.modulosCompletados || '',
@@ -210,9 +291,7 @@ function renderMyCourses() {
   }).join('')}</div>`;
 }
 
-function openCourse(id) {
-  location.href = 'learn.html?id=' + id;
-}
+function openCourse(id) { location.href = 'learn.html?id=' + id; }
 
 function renderForumCourseSelect() {
   const sel = document.getElementById('forumCourseSelect');
@@ -229,11 +308,7 @@ async function loadForum() {
   const r = await apiCall('getForum', { cursoId });
   if (r.ok) msgs = r.mensajes || [];
   else msgs = JSON.parse(localStorage.getItem('punke_forum_' + cursoId) || '[]');
-
-  if (msgs.length === 0) {
-    cont.innerHTML = '<p style="color:#6B7280;font-size:14px;padding:12px 0;">Sé el primero en escribir.</p>';
-    return;
-  }
+  if (msgs.length === 0) { cont.innerHTML = '<p style="color:#6B7280;font-size:14px;padding:12px 0;">Sé el primero en escribir.</p>'; return; }
   cont.innerHTML = msgs.map(m => `
     <div class="forum-msg">
       <div><span class="forum-author">${m.usuario}</span><span class="forum-date">${new Date(m.fecha).toLocaleDateString()}</span></div>
@@ -247,7 +322,6 @@ async function postMessage() {
   const input = document.getElementById('forumInput');
   const mensaje = input.value.trim();
   if (!cursoId || !mensaje) return;
-
   const r = await apiCall('postForum', { cursoId, usuarioId: user.id, usuario: user.nombre, mensaje });
   if (!r.ok) {
     const msgs = JSON.parse(localStorage.getItem('punke_forum_' + cursoId) || '[]');
@@ -262,23 +336,75 @@ function renderCertificates() {
   const cont = document.getElementById('certificatesContainer');
   const approved = myCourses.filter(c => c.aprobado === 'si' || Number(c.evaluacion) >= 80);
   if (approved.length === 0) {
-    cont.innerHTML = '<div class="card"><div class="empty">Aún no tienes constancias. Aprueba la evaluación final de un curso para obtenerla.</div></div>';
+    cont.innerHTML = '<div class="card"><div class="empty">Aún no tienes constancias.</div></div>';
     return;
   }
   cont.innerHTML = approved.map(c => `
     <div class="card">
       <h4 style="margin-bottom:8px;">${c.curso.titulo}</h4>
       <p style="font-size:13px;color:#6B7280;margin-bottom:12px;">Nota: ${c.evaluacion}/100</p>
-      <div class="cert-box">
-        <strong>Constancia disponible</strong>
-        <p style="font-size:13px;margin-top:6px;">Será enviada a tu correo ${user.email} por el administrador.</p>
-      </div>
+      <div class="cert-box"><strong>Constancia disponible</strong><p style="font-size:13px;margin-top:6px;">Será enviada a tu correo ${user.email}.</p></div>
     </div>
   `).join('');
 }
 
+/* ===== PERFIL ===== */
+async function loadProfile() {
+  const cur = JSON.parse(localStorage.getItem('punke_user') || '{}');
+  const prof = { ...cur };
+  // Intentar traer del backend
+  const r = await apiCall('getProfile', { userId: user.id });
+  if (r.ok && r.profile) Object.assign(prof, r.profile);
+
+  const avatarEl = document.getElementById('profileAvatar');
+  if (prof.foto) avatarEl.innerHTML = `<img src="${prof.foto}" alt="">`;
+  else avatarEl.textContent = (prof.nombre || 'E').charAt(0).toUpperCase();
+
+  document.getElementById('profileName').textContent = prof.nombre || 'Estudiante';
+  document.getElementById('profileBio').textContent = prof.bio || 'Sin biografía';
+
+  document.getElementById('pName').value = prof.nombre || '';
+  document.getElementById('pPhoto').value = prof.foto || '';
+  document.getElementById('pBio').value = prof.bio || '';
+  document.getElementById('pBirth').value = prof.fechaNacimiento || '';
+  document.getElementById('pDocType').value = prof.tipoDocumento || '';
+  document.getElementById('pDocNum').value = prof.numeroDocumento || '';
+  document.getElementById('pPhone').value = prof.telefono || '';
+}
+
+document.getElementById('profileForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById('profileMsg');
+  const data = {
+    userId: user.id,
+    nombre: document.getElementById('pName').value.trim(),
+    foto: document.getElementById('pPhoto').value.trim(),
+    bio: document.getElementById('pBio').value.trim(),
+    fechaNacimiento: document.getElementById('pBirth').value,
+    tipoDocumento: document.getElementById('pDocType').value,
+    numeroDocumento: document.getElementById('pDocNum').value.trim(),
+    telefono: document.getElementById('pPhone').value.trim()
+  };
+
+  const r = await apiCall('updateProfile', data);
+  if (r.ok) {
+    // Actualizar localStorage
+    const cur = JSON.parse(localStorage.getItem('punke_user') || '{}');
+    Object.assign(cur, data);
+    delete cur.userId;
+    cur.perfilCompleto = (data.foto && data.bio) ? 'si' : 'no';
+    localStorage.setItem('punke_user', JSON.stringify(cur));
+    updateUserDisplay();
+    msg.innerHTML = '<div style="background:#D1FAE5;color:#065F46;padding:10px;border-radius:6px;font-size:13px;">Perfil actualizado correctamente</div>';
+    loadProfile();
+    setTimeout(() => { msg.innerHTML = ''; }, 2500);
+  } else {
+    msg.innerHTML = `<div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:6px;font-size:13px;">${r.error || 'Error al guardar'}</div>`;
+  }
+});
+
 loadMyCourses();
+loadProfile();
 </script>
 </body>
 </html>
-

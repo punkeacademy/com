@@ -15,14 +15,18 @@ a{color:inherit;text-decoration:none;}
 .sidebar{background:#fff;border-right:1px solid var(--border);padding:24px 20px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;}
 .logo{display:flex;align-items:center;gap:8px;font-family:'Lora',serif;font-size:22px;font-weight:700;color:var(--blue);margin-bottom:32px;padding:0 8px;}
 .logo img{height:36px;object-fit:contain;}
-.menu{list-style:none;flex:1;}
+.user-badge{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border-radius:10px;margin-bottom:20px;}
+.user-avatar{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0;overflow:hidden;}
+.user-avatar img{width:100%;height:100%;object-fit:cover;}
+.user-badge-info{flex:1;min-width:0;}
+.user-badge-info .name{font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.user-badge-info .email{color:var(--gray);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.menu{list-style:none;flex:1;overflow-y:auto;}
 .menu li button{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:8px;font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px;cursor:pointer;border:none;background:transparent;width:100%;text-align:left;font-family:inherit;}
 .menu li button:hover{background:var(--bg);}
 .menu li button.active{background:#EFF6FF;color:var(--blue);font-weight:600;}
 .menu svg{width:18px;height:18px;}
 .sidebar-footer{padding-top:16px;border-top:1px solid var(--border);font-size:13px;}
-.sidebar-footer .user-name{font-weight:600;margin-bottom:2px;}
-.sidebar-footer .user-email{color:var(--gray);font-size:12px;margin-bottom:12px;}
 .logout-btn{color:#DC2626;font-size:13px;font-weight:600;cursor:pointer;background:none;border:none;font-family:inherit;padding:0;}
 .main{padding:32px 40px;max-width:1200px;}
 .main h1{font-size:32px;margin-bottom:8px;}
@@ -39,11 +43,29 @@ a{color:inherit;text-decoration:none;}
 .btn-primary:hover{background:var(--blue-dark);}
 .btn-outline{background:#fff;border:1px solid var(--border);}
 .btn-danger{background:#DC2626;color:#fff;}
+.btn-success{background:#10B981;color:#fff;}
+.btn-warning{background:#F59E0B;color:#fff;}
 .btn-sm{padding:6px 12px;font-size:12px;}
 table{width:100%;border-collapse:collapse;font-size:14px;}
 th,td{text-align:left;padding:12px;border-bottom:1px solid var(--border);}
 th{background:var(--bg);font-weight:600;font-size:13px;}
 .empty{text-align:center;padding:40px;color:var(--gray);}
+.badge{padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;}
+.badge-active{background:#D1FAE5;color:#065F46;}
+.badge-hidden{background:#FEF3C7;color:#92400E;}
+.badge-draft{background:#E5E7EB;color:#374151;}
+.module-card{border:1px solid var(--border);border-radius:10px;margin-bottom:16px;background:#fff;}
+.module-head{padding:14px 18px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px;}
+.module-body{padding:16px 18px;}
+.lesson-row{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #F3F4F6;}
+.lesson-row:last-child{border-bottom:none;}
+.lesson-row input{padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit;flex:1;}
+.profile-header{display:flex;align-items:center;gap:24px;padding-bottom:24px;border-bottom:1px solid var(--border);margin-bottom:24px;}
+.profile-avatar{width:100px;height:100px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;overflow:hidden;flex-shrink:0;}
+.profile-avatar img{width:100%;height:100%;object-fit:cover;}
+.profile-info h2{font-size:24px;margin-bottom:4px;}
+.profile-info .role{color:var(--blue);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.profile-info .bio{color:var(--gray);font-size:14px;max-width:500px;}
 @media(max-width:900px){.layout{grid-template-columns:1fr;}.sidebar{position:static;height:auto;}.main{padding:20px;}}
 </style>
 </head>
@@ -55,6 +77,13 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
       <img id="logoImg" src="" alt="Punke" style="display:none;">
       <span id="logoText">Punke</span>
     </a>
+    <div class="user-badge">
+      <div class="user-avatar" id="userAvatar">T</div>
+      <div class="user-badge-info">
+        <div class="name" id="userName">Tutor</div>
+        <div class="email" id="userEmail">-</div>
+      </div>
+    </div>
     <ul class="menu">
       <li><button class="active" data-tab="sessions">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Sesiones
@@ -68,10 +97,11 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
       <li><button data-tab="courses">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h6l4 4h10v12H2z"/></svg>Mis cursos
       </button></li>
+      <li><button data-tab="profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Mi perfil
+      </button></li>
     </ul>
     <div class="sidebar-footer">
-      <div class="user-name" id="userName">Tutor</div>
-      <div class="user-email" id="userEmail">-</div>
       <button class="logout-btn" onclick="logout()">Cerrar sesión</button>
     </div>
   </aside>
@@ -79,7 +109,7 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
   <main class="main">
     <div id="tab-sessions" class="tab-content active">
       <h1>Sesiones</h1>
-      <p class="subtitle">Crea y gestiona las sesiones en vivo de tus cursos.</p>
+      <p class="subtitle">Crea y gestiona las sesiones en vivo.</p>
       <div class="card">
         <h3 style="margin-bottom:16px;">Crear nueva sesión</h3>
         <div class="form-group"><label>Curso</label><select id="sessionCourse"></select></div>
@@ -97,9 +127,9 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
 
     <div id="tab-attendance" class="tab-content">
       <h1>Control de asistencia</h1>
-      <p class="subtitle">Marca la asistencia de los estudiantes por sesión.</p>
+      <p class="subtitle">Marca la asistencia por sesión.</p>
       <div class="card">
-        <div class="form-group"><label>Sesión</label><select id="attSessionSelect"><option value="">Selecciona una sesión</option></select></div>
+        <div class="form-group"><label>Sesión</label><select id="attSessionSelect"><option value="">Selecciona</option></select></div>
         <div id="attendanceList"></div>
       </div>
     </div>
@@ -115,7 +145,8 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
 
     <div id="tab-courses" class="tab-content">
       <h1>Mis cursos</h1>
-      <p class="subtitle">Crea y gestiona los cursos que impartes.</p>
+      <p class="subtitle">Crea, edita y gestiona los cursos que impartes.</p>
+
       <div class="card">
         <h3 style="margin-bottom:16px;" id="formTitle">Crear nuevo curso</h3>
         <form id="courseForm">
@@ -125,7 +156,7 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
           </div>
           <div class="form-group">
             <label>Descripción *</label>
-            <textarea id="courseDesc" required placeholder="Describe de qué trata el curso..."></textarea>
+            <textarea id="courseDesc" required></textarea>
           </div>
           <div class="form-group">
             <label>Categoría</label>
@@ -152,25 +183,80 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
           </div>
           <div class="form-group">
             <label>URL de imagen (opcional)</label>
-            <input type="url" id="courseImage" placeholder="https://...">
+            <input type="url" id="courseImage">
+          </div>
+          <div class="form-group">
+            <label>Visibilidad</label>
+            <select id="courseEstado">
+              <option value="activo">Activo (visible al público)</option>
+              <option value="oculto">Oculto (no visible)</option>
+              <option value="borrador">Borrador (en preparación)</option>
+            </select>
           </div>
           <div style="display:flex;gap:8px;">
             <button type="submit" class="btn btn-primary" id="submitBtn">Crear curso</button>
-            <button type="button" class="btn btn-outline" id="cancelEditBtn" style="display:none;" onclick="cancelEdit()">Cancelar edición</button>
+            <button type="button" class="btn btn-outline" id="cancelEditBtn" style="display:none;" onclick="cancelEdit()">Cancelar</button>
           </div>
         </form>
         <div id="courseMsg" style="margin-top:12px;"></div>
       </div>
+
       <div class="card">
         <h3 style="margin-bottom:16px;">Cursos publicados</h3>
         <div id="tutorCoursesList" class="empty">Cargando...</div>
+      </div>
+
+      <div class="card" id="modulesEditor" style="display:none;">
+        <h3 style="margin-bottom:16px;">Módulos del curso: <span id="modulesCourseName"></span></h3>
+        <div id="modulesList"></div>
+        <div style="margin-top:16px;display:flex;gap:8px;">
+          <button class="btn btn-primary" onclick="addModule()">Agregar módulo</button>
+          <button class="btn btn-outline" onclick="closeModulesEditor()">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-profile" class="tab-content">
+      <h1>Mi perfil</h1>
+      <p class="subtitle">Actualiza tu información personal y profesional.</p>
+      <div class="card">
+        <div class="profile-header">
+          <div class="profile-avatar" id="profileAvatar">T</div>
+          <div class="profile-info">
+            <h2 id="profileName">Tutor</h2>
+            <div class="role">Tutor / Instructor</div>
+            <div class="bio" id="profileBio">Sin biografía</div>
+          </div>
+        </div>
+        <form id="profileForm">
+          <div class="form-group"><label>Nombre completo</label><input type="text" id="pName"></div>
+          <div class="form-group"><label>Foto de perfil (URL)</label><input type="url" id="pPhoto" placeholder="https://.../foto.jpg"></div>
+          <div class="form-group"><label>Biografía profesional</label><textarea id="pBio" placeholder="Cuéntanos tu experiencia..."></textarea></div>
+          <div class="form-group"><label>Hoja de vida / CV (URL, opcional)</label><input type="url" id="pCV" placeholder="https://drive.google.com/..."></div>
+          <div class="form-group"><label>Fecha de nacimiento</label><input type="date" id="pBirth"></div>
+          <div class="form-group"><label>Tipo de documento</label>
+            <select id="pDocType">
+              <option value="">Selecciona</option>
+              <option value="CC">Cédula de ciudadanía</option>
+              <option value="TI">Tarjeta de identidad</option>
+              <option value="CE">Cédula de extranjería</option>
+              <option value="Pasaporte">Pasaporte</option>
+              <option value="DNI">DNI</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Número de documento</label><input type="text" id="pDocNum"></div>
+          <div class="form-group"><label>Teléfono</label><input type="tel" id="pPhone"></div>
+          <button type="submit" class="btn btn-primary" style="padding:12px 28px;">Guardar cambios</button>
+          <div id="profileMsg" style="margin-top:12px;"></div>
+        </form>
       </div>
     </div>
   </main>
 </div>
 
 <script>
-const CONFIG = { LOGO_URL: "", API_URL: "https://script.google.com/macros/s/AKfycbxhy2wxeorygo_nyN4DbAiz31w9trgC1gWTHe2RSRNsBFIMQIjDlvgiHIXFL28tM5pTrA/exec" };
+const CONFIG = { LOGO_URL: "", API_URL: "https://script.google.com/macros/s/AKfycbwCcNddafEwHYRoSTvx-O0t63YPBnBBEhdxeSIGUeCOYzFzxPXHRzMpSe0neEdrlbtBTQ/exec" };
 if (CONFIG.LOGO_URL) {
   const img = document.getElementById('logoImg');
   img.src = CONFIG.LOGO_URL;
@@ -181,11 +267,18 @@ if (CONFIG.LOGO_URL) {
 const userStr = localStorage.getItem('punke_user');
 if (!userStr) location.href = 'auth.html';
 const user = JSON.parse(userStr || '{}');
-document.getElementById('userName').textContent = user.nombre || 'Tutor';
-document.getElementById('userEmail').textContent = user.email || '';
-
 if (user.rol === 'admin') location.href = 'admin.html';
 if (user.rol === 'estudiante') location.href = 'student.html';
+
+function updateUserDisplay() {
+  const cur = JSON.parse(localStorage.getItem('punke_user') || '{}');
+  document.getElementById('userName').textContent = cur.nombre || 'Tutor';
+  document.getElementById('userEmail').textContent = cur.email || '-';
+  const avatarEl = document.getElementById('userAvatar');
+  if (cur.foto) avatarEl.innerHTML = `<img src="${cur.foto}" alt="">`;
+  else avatarEl.textContent = (cur.nombre || 'T').charAt(0).toUpperCase();
+}
+updateUserDisplay();
 
 document.querySelectorAll('.menu button[data-tab]').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -194,6 +287,7 @@ document.querySelectorAll('.menu button[data-tab]').forEach(btn => {
     btn.classList.add('active');
     document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
     if (btn.dataset.tab === 'courses') loadTutorCourses();
+    if (btn.dataset.tab === 'profile') loadProfile();
   });
 });
 
@@ -204,31 +298,30 @@ function logout() {
 }
 
 async function apiCall(action, data) {
-  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) return { ok:false, demo:true };
+  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) return { ok:false };
   try {
     const body = new URLSearchParams({ action, ...data });
     const res = await fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' });
     return await res.json();
-  } catch(e) { return { ok:false, error:e.toString() }; }
+  } catch(e) { return { ok:false }; }
 }
 
-/* ====== SESIONES ====== */
+/* ===== SESIONES ===== */
 async function createSession() {
   const cursoId = document.getElementById('sessionCourse').value;
   const titulo = document.getElementById('sessionTitle').value.trim();
-  const fecha = document.getElementById('sessionDate').value;
-  const hora = document.getElementById('sessionTime').value;
-  const enlace = document.getElementById('sessionLink').value;
   if (!titulo) { alert('Ingresa un título'); return; }
-
-  const r = await apiCall('createSession', { cursoId, titulo, fecha, hora, enlace });
+  const r = await apiCall('createSession', {
+    cursoId, titulo,
+    fecha: document.getElementById('sessionDate').value,
+    hora: document.getElementById('sessionTime').value,
+    enlace: document.getElementById('sessionLink').value
+  });
   if (!r.ok) {
-    // Demo: guardar en localStorage
     const sessions = JSON.parse(localStorage.getItem('punke_sessions') || '[]');
-    sessions.push({ id:'s_'+Date.now(), cursoId, titulo, fecha, hora, enlace });
+    sessions.push({ id:'s_'+Date.now(), cursoId, titulo, fecha: document.getElementById('sessionDate').value, hora: document.getElementById('sessionTime').value, enlace: document.getElementById('sessionLink').value });
     localStorage.setItem('punke_sessions', JSON.stringify(sessions));
   }
-
   document.getElementById('sessionTitle').value = '';
   document.getElementById('sessionDate').value = '';
   document.getElementById('sessionTime').value = '';
@@ -243,21 +336,17 @@ async function loadSessions() {
   else sessions = JSON.parse(localStorage.getItem('punke_sessions') || '[]');
 
   const list = document.getElementById('sessionsList');
-  if (sessions.length === 0) {
-    list.className = 'empty';
-    list.innerHTML = 'No hay sesiones creadas aún.';
-  } else {
+  if (sessions.length === 0) { list.className = 'empty'; list.innerHTML = 'No hay sesiones creadas.'; }
+  else {
     list.className = '';
     list.innerHTML = `<table><thead><tr><th>Curso</th><th>Título</th><th>Fecha</th><th>Hora</th><th>Enlace</th></tr></thead><tbody>
       ${sessions.map(s => `<tr><td>${s.cursoId}</td><td>${s.titulo}</td><td>${s.fecha}</td><td>${s.hora}</td><td>${s.enlace?'<a href="'+s.enlace+'" target="_blank" style="color:#2563EB;">Abrir</a>':'-'}</td></tr>`).join('')}
     </tbody></table>`;
   }
-
-  const sel = document.getElementById('attSessionSelect');
-  sel.innerHTML = '<option value="">Selecciona una sesión</option>' + sessions.map(s => `<option value="${s.id}">${s.titulo}</option>`).join('');
+  document.getElementById('attSessionSelect').innerHTML = '<option value="">Selecciona</option>' + sessions.map(s => `<option value="${s.id}">${s.titulo}</option>`).join('');
 }
 
-/* ====== ESTUDIANTES ====== */
+/* ===== ESTUDIANTES ===== */
 document.getElementById('studentsCourseSelect').addEventListener('change', loadStudents);
 
 async function loadStudents() {
@@ -265,18 +354,17 @@ async function loadStudents() {
   const cont = document.getElementById('studentsList');
   const r = await apiCall('getInscriptionsByCourse', { cursoId });
   const inscripciones = r.ok ? (r.inscripciones || []) : [];
-  if (inscripciones.length === 0) {
-    cont.innerHTML = '<div class="empty">Sin estudiantes inscritos.</div>';
-    return;
-  }
+  if (inscripciones.length === 0) { cont.innerHTML = '<div class="empty">Sin estudiantes.</div>'; return; }
   cont.innerHTML = `<table><thead><tr><th>Nombre</th><th>Email</th><th>Progreso</th><th>Evaluación</th></tr></thead><tbody>
     ${inscripciones.map(i => `<tr><td>${i.usuario.nombre||'-'}</td><td>${i.usuario.email||'-'}</td><td>${i.progreso||0}%</td><td>${i.evaluacion||'-'}</td></tr>`).join('')}
   </tbody></table>`;
 }
 
-/* ====== MIS CURSOS ====== */
+/* ===== MIS CURSOS ===== */
 let editingCourseId = null;
 let tutorCoursesCache = [];
+let editingModules = [];
+let editingCourseIdModules = null;
 
 async function loadTutorCourses() {
   const cont = document.getElementById('tutorCoursesList');
@@ -285,22 +373,15 @@ async function loadTutorCourses() {
 
   let courses = [];
   const r = await apiCall('getCoursesByTutor', { tutor: user.nombre });
-  if (r.ok) {
-    courses = r.cursos || [];
-  } else {
-    // Demo fallback
-    courses = JSON.parse(localStorage.getItem('punke_courses') || '[]')
-      .filter(c => c.tutor === user.nombre);
-  }
+  if (r.ok) courses = r.cursos || [];
+  else courses = JSON.parse(localStorage.getItem('punke_courses') || '[]').filter(c => c.tutor === user.nombre);
 
   tutorCoursesCache = courses;
 
-  // Poblar selector de cursos en sesiones y estudiantes
-  const sesSel = document.getElementById('sessionCourse');
-  const stuSel = document.getElementById('studentsCourseSelect');
+  // Poblar selects
   const opts = courses.map(c => `<option value="${c.id}">${c.titulo}</option>`).join('');
-  sesSel.innerHTML = opts || '<option value="">Sin cursos</option>';
-  stuSel.innerHTML = opts || '<option value="">Sin cursos</option>';
+  document.getElementById('sessionCourse').innerHTML = opts || '<option value="">Sin cursos</option>';
+  document.getElementById('studentsCourseSelect').innerHTML = opts || '<option value="">Sin cursos</option>';
 
   renderTutorCourses(courses);
 }
@@ -309,46 +390,65 @@ function renderTutorCourses(courses) {
   const cont = document.getElementById('tutorCoursesList');
   if (courses.length === 0) {
     cont.className = 'empty';
-    cont.innerHTML = 'Aún no has creado cursos. Crea tu primer curso arriba.';
+    cont.innerHTML = 'Aún no has creado cursos.';
     return;
   }
   cont.className = '';
   cont.innerHTML = `<table>
-    <thead><tr>
-      <th>Título</th><th>Categoría</th><th>Nivel</th><th>Precio</th><th>Estudiantes</th><th>Acciones</th>
-    </tr></thead>
+    <thead><tr><th>Título</th><th>Categoría</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr></thead>
     <tbody>
-      ${courses.map(c => `<tr>
-        <td><strong>${c.titulo}</strong><br><small style="color:#6B7280;">${(c.descripcion||'').substring(0,60)}...</small></td>
-        <td>${c.categoria || '-'}</td>
-        <td>${c.nivel || '-'}</td>
-        <td>${Number(c.precio) > 0 ? '$' + c.precio : '<span style="color:#10B981;font-weight:600;">Gratis</span>'}</td>
-        <td>${c.estudiantes || 0}</td>
-        <td style="white-space:nowrap;">
-          <button class="btn btn-outline btn-sm" onclick="editCourse('${c.id}')" style="margin-right:4px;">Editar</button>
-          <button class="btn btn-danger btn-sm" onclick="deleteCourseConfirm('${c.id}','${c.titulo.replace(/'/g,"\\'")}')">Eliminar</button>
-        </td>
-      </tr>`).join('')}
+      ${courses.map(c => {
+        const est = c.estado || 'activo';
+        const badge = est === 'activo' ? '<span class="badge badge-active">Activo</span>'
+          : est === 'oculto' ? '<span class="badge badge-hidden">Oculto</span>'
+          : '<span class="badge badge-draft">Borrador</span>';
+        return `<tr>
+          <td><strong>${c.titulo}</strong><br><small style="color:#6B7280;">${(c.descripcion||'').substring(0,50)}...</small></td>
+          <td>${c.categoria || '-'}</td>
+          <td>${Number(c.precio) > 0 ? '$' + c.precio : '<span style="color:#10B981;font-weight:600;">Gratis</span>'}</td>
+          <td>${badge}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-outline btn-sm" onclick="editCourse('${c.id}')" style="margin-right:4px;">Editar</button>
+            <button class="btn btn-primary btn-sm" onclick="openModulesEditor('${c.id}')" style="margin-right:4px;">Módulos</button>
+            <button class="btn btn-warning btn-sm" onclick="toggleVisibility('${c.id}','${est}')" style="margin-right:4px;">${est === 'activo' ? 'Ocultar' : 'Activar'}</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteCourseConfirm('${c.id}','${c.titulo.replace(/'/g,"\\'")}')">Eliminar</button>
+          </td>
+        </tr>`;
+      }).join('')}
     </tbody>
   </table>`;
+}
+
+async function toggleVisibility(id, currentEstado) {
+  const newEstado = currentEstado === 'activo' ? 'oculto' : 'activo';
+  const r = await apiCall('toggleCourseVisibility', { id, estado: newEstado, actor: user.email });
+  if (r.ok) {
+    loadTutorCourses();
+  } else {
+    // Demo local
+    const courses = JSON.parse(localStorage.getItem('punke_courses') || '[]');
+    const idx = courses.findIndex(c => c.id === id);
+    if (idx >= 0) { courses[idx].estado = newEstado; localStorage.setItem('punke_courses', JSON.stringify(courses)); }
+    loadTutorCourses();
+  }
 }
 
 document.getElementById('courseForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const titulo = document.getElementById('courseTitle').value.trim();
   const descripcion = document.getElementById('courseDesc').value.trim();
-  const categoria = document.getElementById('courseCat').value;
-  const nivel = document.getElementById('courseLevel').value;
-  const precio = Number(document.getElementById('coursePrice').value) || 0;
-  const imagen = document.getElementById('courseImage').value.trim();
   const msg = document.getElementById('courseMsg');
+  if (!titulo || !descripcion) { msg.innerHTML = '<div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:6px;font-size:13px;">Título y descripción requeridos</div>'; return; }
 
-  if (!titulo || !descripcion) {
-    msg.innerHTML = '<div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:6px;font-size:13px;">Título y descripción son requeridos</div>';
-    return;
-  }
-
-  const payload = { titulo, descripcion, categoria, nivel, precio, imagen, tutor: user.nombre, actor: user.email };
+  const payload = {
+    titulo, descripcion,
+    categoria: document.getElementById('courseCat').value,
+    nivel: document.getElementById('courseLevel').value,
+    precio: Number(document.getElementById('coursePrice').value) || 0,
+    imagen: document.getElementById('courseImage').value.trim(),
+    estado: document.getElementById('courseEstado').value,
+    tutor: user.nombre, actor: user.email
+  };
 
   let result;
   if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
@@ -360,16 +460,12 @@ document.getElementById('courseForm').addEventListener('submit', async (e) => {
     } else {
       const newId = 'c_' + Date.now();
       courses.push({ id: newId, ...payload, modulos:'4', rating:'0', estudiantes:'0' });
-      result = { ok:true, id: newId };
+      result = { ok:true };
     }
     localStorage.setItem('punke_courses', JSON.stringify(courses));
   } else {
-    if (editingCourseId) {
-      payload.id = editingCourseId;
-      result = await apiCall('updateCourse', payload);
-    } else {
-      result = await apiCall('createCourse', payload);
-    }
+    if (editingCourseId) { payload.id = editingCourseId; result = await apiCall('updateCourse', payload); }
+    else result = await apiCall('createCourse', payload);
   }
 
   if (result.ok) {
@@ -378,7 +474,7 @@ document.getElementById('courseForm').addEventListener('submit', async (e) => {
     loadTutorCourses();
     setTimeout(() => { msg.innerHTML = ''; }, 2000);
   } else {
-    msg.innerHTML = `<div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:6px;font-size:13px;">${result.error || 'Error al guardar'}</div>`;
+    msg.innerHTML = `<div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:6px;font-size:13px;">${result.error || 'Error'}</div>`;
   }
 });
 
@@ -397,6 +493,7 @@ async function editCourse(id) {
   document.getElementById('courseLevel').value = course.nivel || 'Principiante';
   document.getElementById('coursePrice').value = course.precio || 0;
   document.getElementById('courseImage').value = course.imagen || '';
+  document.getElementById('courseEstado').value = course.estado || 'activo';
 
   document.getElementById('formTitle').textContent = 'Editar curso';
   document.getElementById('submitBtn').textContent = 'Guardar cambios';
@@ -416,8 +513,7 @@ function resetForm() {
 }
 
 async function deleteCourseConfirm(id, titulo) {
-  if (!confirm(`¿Eliminar el curso "${titulo}"?\n\nEsto también eliminará todas las inscripciones asociadas.`)) return;
-
+  if (!confirm(`¿Eliminar el curso "${titulo}"? Se borrarán todas las inscripciones y módulos.`)) return;
   let result;
   if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
     const courses = JSON.parse(localStorage.getItem('punke_courses') || '[]').filter(c => c.id !== id);
@@ -426,13 +522,208 @@ async function deleteCourseConfirm(id, titulo) {
   } else {
     result = await apiCall('deleteCourse', { id, actor: user.email });
   }
-
   if (result.ok) loadTutorCourses();
-  else alert('Error: ' + (result.error || 'desconocido'));
+  else alert('Error: ' + (result.error || ''));
 }
+
+/* ===== MODULOS EDITOR ===== */
+async function openModulesEditor(courseId) {
+  const course = tutorCoursesCache.find(c => c.id === courseId);
+  if (!course) return;
+  editingCourseIdModules = courseId;
+  document.getElementById('modulesCourseName').textContent = course.titulo;
+  document.getElementById('modulesEditor').style.display = 'block';
+
+  let modulos = [];
+  const r = await apiCall('getModules', { cursoId: courseId });
+  if (r.ok) modulos = r.modulos || [];
+  else {
+    // Demo: buscar en localStorage
+    const allMods = JSON.parse(localStorage.getItem('punke_modulos_' + courseId) || '[]');
+    modulos = allMods;
+  }
+
+  // Si no hay módulos, crear los 4 por defecto
+  if (modulos.length === 0) {
+    modulos = [
+      { orden:1, titulo:'Módulo 1: Introducción', descripcion:'', lecciones:[
+        { titulo:'Bienvenida al curso', contenido:'Contenido de la lección...' },
+        { titulo:'Configuración del entorno', contenido:'' },
+        { titulo:'Conceptos básicos', contenido:'' },
+        { titulo:'Primer proyecto', contenido:'' }
+      ]},
+      { orden:2, titulo:'Módulo 2: Fundamentos', descripcion:'', lecciones:[
+        { titulo:'Variables y estructuras', contenido:'' },
+        { titulo:'Control de flujo', contenido:'' },
+        { titulo:'Funciones y modularidad', contenido:'' },
+        { titulo:'Ejercicios prácticos', contenido:'' }
+      ]},
+      { orden:3, titulo:'Módulo 3: Intermedio', descripcion:'', lecciones:[
+        { titulo:'Objetos y clases', contenido:'' },
+        { titulo:'Manejo de errores', contenido:'' },
+        { titulo:'Trabajar con APIs', contenido:'' },
+        { titulo:'Proyecto integrador', contenido:'' }
+      ]},
+      { orden:4, titulo:'Módulo 4: Proyecto Final', descripcion:'', lecciones:[
+        { titulo:'Diseño de la aplicación', contenido:'' },
+        { titulo:'Implementación', contenido:'' },
+        { titulo:'Pruebas y calidad', contenido:'' },
+        { titulo:'Entrega final', contenido:'' }
+      ]}
+    ];
+  }
+
+  editingModules = modulos;
+  renderModulesEditor();
+  document.getElementById('modulesEditor').scrollIntoView({ behavior:'smooth' });
+}
+
+function closeModulesEditor() {
+  document.getElementById('modulesEditor').style.display = 'none';
+  editingModules = [];
+  editingCourseIdModules = null;
+}
+
+function renderModulesEditor() {
+  const cont = document.getElementById('modulesList');
+  if (editingModules.length === 0) {
+    cont.innerHTML = '<div class="empty">No hay módulos. Agrega uno.</div>';
+    return;
+  }
+  cont.innerHTML = editingModules.map((m, mi) => `
+    <div class="module-card">
+      <div class="module-head">
+        <div style="display:flex;gap:8px;align-items:center;flex:1;">
+          <span style="font-size:12px;color:#6B7280;">#${m.orden}</span>
+          <input type="text" value="${m.titulo.replace(/"/g,'&quot;')}" onchange="editingModules[${mi}].titulo = this.value" style="padding:4px 8px;border:1px solid #E5E7EB;border-radius:6px;font-size:13px;font-family:inherit;flex:1;">
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="removeModule(${mi})">Eliminar</button>
+      </div>
+      <div class="module-body">
+        <div style="margin-bottom:10px;font-size:12px;color:#6B7280;font-weight:600;">LECCIONES (${(m.lecciones||[]).length})</div>
+        ${(m.lecciones || []).map((l, li) => `
+          <div class="lesson-row">
+            <input type="text" value="${(l.titulo||'').replace(/"/g,'&quot;')}" onchange="editingModules[${mi}].lecciones[${li}].titulo = this.value" placeholder="Título de la lección">
+            <button class="btn btn-danger btn-sm" onclick="removeLesson(${mi}, ${li})">X</button>
+          </div>
+        `).join('')}
+        <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="addLesson(${mi})">+ Agregar lección</button>
+        <div style="margin-top:12px;">
+          <button class="btn btn-primary btn-sm" onclick="saveModule(${mi})">Guardar cambios del módulo</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addLesson(mi) {
+  if (!editingModules[mi].lecciones) editingModules[mi].lecciones = [];
+  editingModules[mi].lecciones.push({ titulo:'Nueva lección', contenido:'' });
+  renderModulesEditor();
+}
+
+function removeLesson(mi, li) {
+  editingModules[mi].lecciones.splice(li, 1);
+  renderModulesEditor();
+}
+
+function removeModule(mi) {
+  if (!confirm('¿Eliminar este módulo?')) return;
+  editingModules.splice(mi, 1);
+  renderModulesEditor();
+}
+
+function addModule() {
+  const newOrden = editingModules.length + 1;
+  editingModules.push({ orden: newOrden, titulo:'Módulo ' + newOrden, descripcion:'', lecciones:[] });
+  renderModulesEditor();
+}
+
+async function saveModule(mi) {
+  const m = editingModules[mi];
+  const payload = {
+    id: m.id || '',
+    cursoId: editingCourseIdModules,
+    orden: m.orden,
+    titulo: m.titulo,
+    descripcion: m.descripcion || '',
+    lecciones: JSON.stringify(m.lecciones || []),
+    actor: user.email
+  };
+  const r = await apiCall('saveModule', payload);
+  if (r.ok) {
+    if (!m.id) m.id = r.id;
+    alert('Módulo guardado');
+  } else {
+    // Demo local
+    const key = 'punke_modulos_' + editingCourseIdModules;
+    const mods = JSON.parse(localStorage.getItem(key) || '[]');
+    if (m.id) {
+      const idx = mods.findIndex(x => x.id === m.id);
+      if (idx >= 0) mods[idx] = { ...mods[idx], ...payload };
+    } else {
+      m.id = 'mod_' + Date.now();
+      mods.push({ ...payload, id: m.id });
+    }
+    localStorage.setItem(key, JSON.stringify(mods));
+    alert('Módulo guardado (demo local)');
+  }
+}
+
+/* ===== PERFIL ===== */
+async function loadProfile() {
+  const cur = JSON.parse(localStorage.getItem('punke_user') || '{}');
+  const prof = { ...cur };
+  const r = await apiCall('getProfile', { userId: user.id });
+  if (r.ok && r.profile) Object.assign(prof, r.profile);
+
+  const avatarEl = document.getElementById('profileAvatar');
+  if (prof.foto) avatarEl.innerHTML = `<img src="${prof.foto}" alt="">`;
+  else avatarEl.textContent = (prof.nombre || 'T').charAt(0).toUpperCase();
+  document.getElementById('profileName').textContent = prof.nombre || 'Tutor';
+  document.getElementById('profileBio').textContent = prof.bio || 'Sin biografía';
+
+  document.getElementById('pName').value = prof.nombre || '';
+  document.getElementById('pPhoto').value = prof.foto || '';
+  document.getElementById('pBio').value = prof.bio || '';
+  document.getElementById('pCV').value = prof.cvUrl || '';
+  document.getElementById('pBirth').value = prof.fechaNacimiento || '';
+  document.getElementById('pDocType').value = prof.tipoDocumento || '';
+  document.getElementById('pDocNum').value = prof.numeroDocumento || '';
+  document.getElementById('pPhone').value = prof.telefono || '';
+}
+
+document.getElementById('profileForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById('profileMsg');
+  const data = {
+    userId: user.id,
+    nombre: document.getElementById('pName').value.trim(),
+    foto: document.getElementById('pPhoto').value.trim(),
+    bio: document.getElementById('pBio').value.trim(),
+    cvUrl: document.getElementById('pCV').value.trim(),
+    fechaNacimiento: document.getElementById('pBirth').value,
+    tipoDocumento: document.getElementById('pDocType').value,
+    numeroDocumento: document.getElementById('pDocNum').value.trim(),
+    telefono: document.getElementById('pPhone').value.trim()
+  };
+  const r = await apiCall('updateProfile', data);
+  if (r.ok) {
+    const cur = JSON.parse(localStorage.getItem('punke_user') || '{}');
+    Object.assign(cur, data); delete cur.userId;
+    localStorage.setItem('punke_user', JSON.stringify(cur));
+    updateUserDisplay();
+    msg.innerHTML = '<div style="background:#D1FAE5;color:#065F46;padding:10px;border-radius:6px;font-size:13px;">Perfil actualizado</div>';
+    loadProfile();
+    setTimeout(() => { msg.innerHTML = ''; }, 2500);
+  } else {
+    msg.innerHTML = `<div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:6px;font-size:13px;">${r.error || 'Error'}</div>`;
+  }
+});
 
 loadSessions();
 loadTutorCourses();
+loadProfile();
 </script>
 </body>
 </html>

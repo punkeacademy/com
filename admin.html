@@ -15,14 +15,18 @@ a{color:inherit;text-decoration:none;}
 .sidebar{background:#fff;border-right:1px solid var(--border);padding:24px 20px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;}
 .logo{display:flex;align-items:center;gap:8px;font-family:'Lora',serif;font-size:22px;font-weight:700;color:var(--blue);margin-bottom:32px;padding:0 8px;}
 .logo img{height:36px;object-fit:contain;}
+.user-badge{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border-radius:10px;margin-bottom:20px;}
+.user-avatar{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0;overflow:hidden;}
+.user-avatar img{width:100%;height:100%;object-fit:cover;}
+.user-badge-info{flex:1;min-width:0;}
+.user-badge-info .name{font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.user-badge-info .email{color:var(--gray);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .menu{list-style:none;flex:1;overflow-y:auto;}
 .menu li button{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:8px;font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px;cursor:pointer;border:none;background:transparent;width:100%;text-align:left;font-family:inherit;}
 .menu li button:hover{background:var(--bg);}
 .menu li button.active{background:#EFF6FF;color:var(--blue);font-weight:600;}
 .menu svg{width:18px;height:18px;}
 .sidebar-footer{padding-top:16px;border-top:1px solid var(--border);font-size:13px;}
-.sidebar-footer .user-name{font-weight:600;margin-bottom:2px;}
-.sidebar-footer .user-email{color:var(--gray);font-size:12px;margin-bottom:12px;}
 .logout-btn{color:#DC2626;font-size:13px;font-weight:600;cursor:pointer;background:none;border:none;font-family:inherit;padding:0;}
 .main{padding:32px 40px;max-width:1200px;}
 .main h1{font-size:32px;margin-bottom:8px;}
@@ -44,6 +48,7 @@ a{color:inherit;text-decoration:none;}
 .btn-outline{background:#fff;border:1px solid var(--border);}
 .btn-danger{background:#DC2626;color:#fff;}
 .btn-success{background:#10B981;color:#fff;}
+.btn-warning{background:#F59E0B;color:#fff;}
 .btn-sm{padding:6px 12px;font-size:12px;}
 table{width:100%;border-collapse:collapse;font-size:14px;}
 th,td{text-align:left;padding:12px;border-bottom:1px solid var(--border);}
@@ -52,6 +57,20 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
 .badge{padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;}
 .badge-pending{background:#FEF3C7;color:#92400E;}
 .badge-approved{background:#D1FAE5;color:#065F46;}
+.badge-hidden{background:#FEF3C7;color:#92400E;}
+.badge-draft{background:#E5E7EB;color:#374151;}
+.module-card{border:1px solid var(--border);border-radius:10px;margin-bottom:16px;background:#fff;}
+.module-head{padding:14px 18px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px;}
+.module-body{padding:16px 18px;}
+.lesson-row{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #F3F4F6;}
+.lesson-row:last-child{border-bottom:none;}
+.lesson-row input{padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit;flex:1;}
+.profile-header{display:flex;align-items:center;gap:24px;padding-bottom:24px;border-bottom:1px solid var(--border);margin-bottom:24px;}
+.profile-avatar{width:100px;height:100px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;overflow:hidden;flex-shrink:0;}
+.profile-avatar img{width:100%;height:100%;object-fit:cover;}
+.profile-info h2{font-size:24px;margin-bottom:4px;}
+.profile-info .role{color:var(--blue);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.profile-info .bio{color:var(--gray);font-size:14px;max-width:500px;}
 @media(max-width:900px){.layout{grid-template-columns:1fr;}.sidebar{position:static;height:auto;}.main{padding:20px;}}
 </style>
 </head>
@@ -63,6 +82,13 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
       <img id="logoImg" src="" alt="Punke" style="display:none;">
       <span id="logoText">Punke</span>
     </a>
+    <div class="user-badge">
+      <div class="user-avatar" id="userAvatar">A</div>
+      <div class="user-badge-info">
+        <div class="name" id="userName">Admin</div>
+        <div class="email" id="userEmail">-</div>
+      </div>
+    </div>
     <ul class="menu">
       <li><button class="active" data-tab="dashboard">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Dashboard
@@ -82,10 +108,11 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
       <li><button data-tab="enrollments">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Asignaciones
       </button></li>
+      <li><button data-tab="profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Mi perfil
+      </button></li>
     </ul>
     <div class="sidebar-footer">
-      <div class="user-name" id="userName">Admin</div>
-      <div class="user-email" id="userEmail">-</div>
       <button class="logout-btn" onclick="logout()">Cerrar sesión</button>
     </div>
   </aside>
@@ -93,7 +120,7 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
   <main class="main">
     <div id="tab-dashboard" class="tab-content active">
       <h1>Dashboard</h1>
-      <p class="subtitle">Resumen general de la plataforma Punke.</p>
+      <p class="subtitle">Resumen general.</p>
       <div class="stat-grid">
         <div class="stat-card"><div class="label">Usuarios</div><div class="value" id="statUsers">-</div></div>
         <div class="stat-card"><div class="label">Cursos</div><div class="value" id="statCourses">-</div></div>
@@ -104,13 +131,13 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
 
     <div id="tab-payments" class="tab-content">
       <h1>Pagos</h1>
-      <p class="subtitle">Aprueba pagos pendientes para dar acceso a los cursos.</p>
+      <p class="subtitle">Aprueba pagos pendientes.</p>
       <div class="card"><div id="paymentsList" class="empty">Cargando...</div></div>
     </div>
 
     <div id="tab-certificates" class="tab-content">
-      <h1>Enviar constancias</h1>
-      <p class="subtitle">Selecciona un estudiante aprobado para enviarle su certificado por email.</p>
+      <h1>Constancias</h1>
+      <p class="subtitle">Envía certificados a estudiantes aprobados.</p>
       <div class="card"><div id="certList" class="empty">Cargando...</div></div>
     </div>
 
@@ -121,9 +148,9 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
         <h3 style="margin-bottom:16px;">Crear usuario</h3>
         <div class="form-group"><label>Nombre</label><input type="text" id="newUserName"></div>
         <div class="form-group"><label>Email</label><input type="email" id="newUserEmail"></div>
-        <div class="form-group"><label>Contraseña</label><input type="text" id="newUserPassword" placeholder="punke123" value="punke123"></div>
+        <div class="form-group"><label>Contraseña</label><input type="text" id="newUserPassword" value="punke123"></div>
         <div class="form-group"><label>Rol</label>
-          <select id="newUserRole"><option value="estudiante">Estudiante</option><option value="tutor">Tutor</option><option value="admin">Administrador</option></select>
+          <select id="newUserRole"><option value="estudiante">Estudiante</option><option value="tutor">Tutor</option><option value="admin">Admin</option></select>
         </div>
         <button class="btn btn-primary" onclick="createUser()">Crear</button>
       </div>
@@ -132,24 +159,14 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
 
     <div id="tab-courses" class="tab-content">
       <h1>Cursos</h1>
-      <p class="subtitle">Gestiona todos los cursos de la plataforma.</p>
+      <p class="subtitle">Gestiona todos los cursos.</p>
       <div class="card">
         <h3 style="margin-bottom:16px;" id="formTitleAdmin">Crear nuevo curso</h3>
         <form id="courseFormAdmin">
-          <div class="form-group">
-            <label>Título del curso *</label>
-            <input type="text" id="courseTitleAdmin" required placeholder="Ej: Introducción a React">
-          </div>
-          <div class="form-group">
-            <label>Descripción *</label>
-            <textarea id="courseDescAdmin" required placeholder="Describe de qué trata el curso..."></textarea>
-          </div>
-          <div class="form-group">
-            <label>Tutor asignado *</label>
-            <select id="courseTutorAdmin" required><option value="">Selecciona un tutor</option></select>
-          </div>
-          <div class="form-group">
-            <label>Categoría</label>
+          <div class="form-group"><label>Título *</label><input type="text" id="courseTitleAdmin" required></div>
+          <div class="form-group"><label>Descripción *</label><textarea id="courseDescAdmin" required></textarea></div>
+          <div class="form-group"><label>Tutor asignado *</label><select id="courseTutorAdmin" required><option value="">Selecciona un tutor</option></select></div>
+          <div class="form-group"><label>Categoría</label>
             <select id="courseCatAdmin">
               <option value="Programación">Programación</option>
               <option value="Diseño">Diseño</option>
@@ -159,25 +176,25 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
               <option value="Negocios">Negocios</option>
             </select>
           </div>
-          <div class="form-group">
-            <label>Nivel</label>
+          <div class="form-group"><label>Nivel</label>
             <select id="courseLevelAdmin">
               <option value="Principiante">Principiante</option>
               <option value="Intermedio">Intermedio</option>
               <option value="Avanzado">Avanzado</option>
             </select>
           </div>
-          <div class="form-group">
-            <label>Precio (0 = gratis)</label>
-            <input type="number" id="coursePriceAdmin" value="0" min="0" step="1">
-          </div>
-          <div class="form-group">
-            <label>URL de imagen (opcional)</label>
-            <input type="url" id="courseImageAdmin" placeholder="https://...">
+          <div class="form-group"><label>Precio</label><input type="number" id="coursePriceAdmin" value="0" min="0"></div>
+          <div class="form-group"><label>URL imagen</label><input type="url" id="courseImageAdmin"></div>
+          <div class="form-group"><label>Visibilidad</label>
+            <select id="courseEstadoAdmin">
+              <option value="activo">Activo</option>
+              <option value="oculto">Oculto</option>
+              <option value="borrador">Borrador</option>
+            </select>
           </div>
           <div style="display:flex;gap:8px;">
             <button type="submit" class="btn btn-primary" id="submitBtnAdmin">Crear curso</button>
-            <button type="button" class="btn btn-outline" id="cancelEditBtnAdmin" style="display:none;" onclick="cancelEditAdmin()">Cancelar edición</button>
+            <button type="button" class="btn btn-outline" id="cancelEditBtnAdmin" style="display:none;" onclick="cancelEditAdmin()">Cancelar</button>
           </div>
         </form>
         <div id="courseMsgAdmin" style="margin-top:12px;"></div>
@@ -186,11 +203,19 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
         <h3 style="margin-bottom:16px;">Todos los cursos</h3>
         <div id="adminCoursesList" class="empty">Cargando...</div>
       </div>
+      <div class="card" id="modulesEditor" style="display:none;">
+        <h3 style="margin-bottom:16px;">Módulos: <span id="modulesCourseName"></span></h3>
+        <div id="modulesList"></div>
+        <div style="margin-top:16px;display:flex;gap:8px;">
+          <button class="btn btn-primary" onclick="addModule()">Agregar módulo</button>
+          <button class="btn btn-outline" onclick="closeModulesEditor()">Cerrar</button>
+        </div>
+      </div>
     </div>
 
     <div id="tab-enrollments" class="tab-content">
       <h1>Asignaciones</h1>
-      <p class="subtitle">Asigna cursos a estudiantes manualmente.</p>
+      <p class="subtitle">Asigna cursos manualmente.</p>
       <div class="card">
         <h3 style="margin-bottom:16px;">Nueva asignación</h3>
         <div class="form-group"><label>Estudiante</label><select id="assignUserSelect"></select></div>
@@ -203,11 +228,43 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
         <div id="enrollmentsList" class="empty">Cargando...</div>
       </div>
     </div>
+
+    <div id="tab-profile" class="tab-content">
+      <h1>Mi perfil</h1>
+      <p class="subtitle">Actualiza tu información personal.</p>
+      <div class="card">
+        <div class="profile-header">
+          <div class="profile-avatar" id="profileAvatar">A</div>
+          <div class="profile-info">
+            <h2 id="profileName">Admin</h2>
+            <div class="role">Administrador</div>
+            <div class="bio" id="profileBio">Sin biografía</div>
+          </div>
+        </div>
+        <form id="profileForm">
+          <div class="form-group"><label>Nombre completo</label><input type="text" id="pName"></div>
+          <div class="form-group"><label>Foto de perfil (URL)</label><input type="url" id="pPhoto"></div>
+          <div class="form-group"><label>Biografía</label><textarea id="pBio"></textarea></div>
+          <div class="form-group"><label>Fecha de nacimiento</label><input type="date" id="pBirth"></div>
+          <div class="form-group"><label>Tipo de documento</label>
+            <select id="pDocType">
+              <option value="">Selecciona</option>
+              <option value="CC">CC</option><option value="TI">TI</option><option value="CE">CE</option>
+              <option value="Pasaporte">Pasaporte</option><option value="DNI">DNI</option><option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Número de documento</label><input type="text" id="pDocNum"></div>
+          <div class="form-group"><label>Teléfono</label><input type="tel" id="pPhone"></div>
+          <button type="submit" class="btn btn-primary" style="padding:12px 28px;">Guardar cambios</button>
+          <div id="profileMsg" style="margin-top:12px;"></div>
+        </form>
+      </div>
+    </div>
   </main>
 </div>
 
 <script>
-const CONFIG = { LOGO_URL: "", API_URL: "https://script.google.com/macros/s/AKfycbxhy2wxeorygo_nyN4DbAiz31w9trgC1gWTHe2RSRNsBFIMQIjDlvgiHIXFL28tM5pTrA/exec" };
+const CONFIG = { LOGO_URL: "", API_URL: "https://script.google.com/macros/s/AKfycbwCcNddafEwHYRoSTvx-O0t63YPBnBBEhdxeSIGUeCOYzFzxPXHRzMpSe0neEdrlbtBTQ/exec" };
 if (CONFIG.LOGO_URL) {
   const img = document.getElementById('logoImg');
   img.src = CONFIG.LOGO_URL;
@@ -220,8 +277,15 @@ if (!userStr) location.href = 'auth.html';
 const user = JSON.parse(userStr || '{}');
 if (user.rol !== 'admin') location.href = 'index.html';
 
-document.getElementById('userName').textContent = user.nombre || 'Admin';
-document.getElementById('userEmail').textContent = user.email || '';
+function updateUserDisplay() {
+  const cur = JSON.parse(localStorage.getItem('punke_user') || '{}');
+  document.getElementById('userName').textContent = cur.nombre || 'Admin';
+  document.getElementById('userEmail').textContent = cur.email || '-';
+  const avatarEl = document.getElementById('userAvatar');
+  if (cur.foto) avatarEl.innerHTML = `<img src="${cur.foto}" alt="">`;
+  else avatarEl.textContent = (cur.nombre || 'A').charAt(0).toUpperCase();
+}
+updateUserDisplay();
 
 document.querySelectorAll('.menu button[data-tab]').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -235,6 +299,7 @@ document.querySelectorAll('.menu button[data-tab]').forEach(btn => {
     if (tab === 'users') loadUsers();
     if (tab === 'courses') loadAdminCourses();
     if (tab === 'enrollments') loadEnrollments();
+    if (tab === 'profile') loadProfile();
   });
 });
 
@@ -245,7 +310,7 @@ function logout() {
 }
 
 async function apiCall(action, data) {
-  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) return { ok:false, demo:true };
+  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) return { ok:false };
   try {
     const body = new URLSearchParams({ action, ...data });
     const res = await fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' });
@@ -253,7 +318,7 @@ async function apiCall(action, data) {
   } catch(e) { return { ok:false }; }
 }
 
-/* ====== DASHBOARD ====== */
+/* DASHBOARD */
 async function loadDashboard() {
   const r = await apiCall('getStats', {});
   if (r.ok) {
@@ -269,15 +334,11 @@ async function loadDashboard() {
   }
 }
 
-/* ====== PAGOS ====== */
+/* PAGOS */
 async function loadPayments() {
   const cont = document.getElementById('paymentsList');
   const r = await apiCall('getPendingPayments', {});
-  if (!r.ok || !r.pagos || r.pagos.length === 0) {
-    cont.className = 'empty';
-    cont.innerHTML = 'No hay pagos pendientes.';
-    return;
-  }
+  if (!r.ok || !r.pagos || r.pagos.length === 0) { cont.className='empty'; cont.innerHTML='No hay pagos pendientes.'; return; }
   cont.className = '';
   cont.innerHTML = `<table><thead><tr><th>Estudiante</th><th>Curso</th><th>Monto</th><th>Fecha</th><th>Acción</th></tr></thead><tbody>
     ${r.pagos.map(p => `<tr>
@@ -292,25 +353,17 @@ async function loadPayments() {
 
 async function approvePayment(pagoId) {
   const r = await apiCall('approvePayment', { pagoId, aprobadoPor: user.email });
-  if (r.ok) { alert('Pago aprobado y correo enviado'); loadPayments(); }
+  if (r.ok) { alert('Pago aprobado'); loadPayments(); }
   else alert(r.error || 'Error');
 }
 
-/* ====== CERTIFICADOS ====== */
+/* CERTIFICADOS */
 async function loadCertificates() {
   const cont = document.getElementById('certList');
   const r = await apiCall('getEnrollments', {});
-  if (!r.ok) {
-    cont.className = 'empty';
-    cont.innerHTML = 'Sin datos.';
-    return;
-  }
+  if (!r.ok) { cont.className='empty'; cont.innerHTML='Sin datos.'; return; }
   const aprobados = (r.inscripciones || []).filter(i => i.aprobado === 'si' || Number(i.evaluacion) >= 80);
-  if (aprobados.length === 0) {
-    cont.className = 'empty';
-    cont.innerHTML = 'No hay estudiantes aprobados aún.';
-    return;
-  }
+  if (aprobados.length === 0) { cont.className='empty'; cont.innerHTML='No hay estudiantes aprobados.'; return; }
   cont.className = '';
   cont.innerHTML = `<table><thead><tr><th>Estudiante</th><th>Curso</th><th>Nota</th><th>Acción</th></tr></thead><tbody>
     ${aprobados.map(i => `<tr>
@@ -328,22 +381,19 @@ async function sendCert(usuarioId, cursoId) {
   else alert(r.error || 'Error');
 }
 
-/* ====== USUARIOS ====== */
+/* USUARIOS */
 async function loadUsers() {
   const cont = document.getElementById('usersList');
   const r = await apiCall('getUsers', {});
-  if (!r.ok) {
-    cont.className = 'empty';
-    cont.innerHTML = 'Sin datos.';
-    return;
-  }
+  if (!r.ok) { cont.className='empty'; cont.innerHTML='Sin datos.'; return; }
   const usuarios = r.usuarios || [];
-  if (usuarios.length === 0) { cont.className = 'empty'; cont.innerHTML = 'Sin usuarios'; return; }
+  if (usuarios.length === 0) { cont.className='empty'; cont.innerHTML='Sin usuarios.'; return; }
   cont.className = '';
-  cont.innerHTML = `<table><thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Acción</th></tr></thead><tbody>
+  cont.innerHTML = `<table><thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Documento</th><th>Acción</th></tr></thead><tbody>
     ${usuarios.map(u => `<tr>
       <td>${u.nombre}</td><td>${u.email}</td>
       <td><span class="badge badge-approved">${u.rol}</span></td>
+      <td>${u.tipoDocumento ? u.tipoDocumento + ' ' + u.numeroDocumento : '-'}</td>
       <td><button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}')">Eliminar</button></td>
     </tr>`).join('')}
   </tbody></table>`;
@@ -352,14 +402,13 @@ async function loadUsers() {
 async function createUser() {
   const nombre = document.getElementById('newUserName').value.trim();
   const email = document.getElementById('newUserEmail').value.trim();
-  const password = document.getElementById('newUserPassword').value || 'punke123';
+  const password = document.getElementById('newUserPassword').value;
   const rol = document.getElementById('newUserRole').value;
   if (!nombre || !email) { alert('Datos incompletos'); return; }
   const r = await apiCall('createUser', { nombre, email, rol, password });
   if (r.ok) {
     document.getElementById('newUserName').value = '';
     document.getElementById('newUserEmail').value = '';
-    document.getElementById('newUserPassword').value = 'punke123';
     loadUsers();
   } else alert(r.error || 'Error');
 }
@@ -371,9 +420,11 @@ async function deleteUser(id) {
   else alert(r.error || 'Error');
 }
 
-/* ====== CURSOS (ADMIN) ====== */
+/* CURSOS */
 let editingCourseIdAdmin = null;
 let adminCoursesCache = [];
+let editingModules = [];
+let editingCourseIdModules = null;
 
 async function loadAdminCourses() {
   const cont = document.getElementById('adminCoursesList');
@@ -391,7 +442,7 @@ async function loadAdminCourses() {
   }
 
   let courses = [];
-  const r = await apiCall('getCourses', {});
+  const r = await apiCall('getCourses', { includeAll: 'true' });
   if (r.ok) courses = r.cursos || [];
   else courses = JSON.parse(localStorage.getItem('punke_courses') || '[]');
 
@@ -401,29 +452,44 @@ async function loadAdminCourses() {
 
 function renderAdminCourses(courses) {
   const cont = document.getElementById('adminCoursesList');
-  if (courses.length === 0) {
-    cont.className = 'empty';
-    cont.innerHTML = 'No hay cursos creados aún.';
-    return;
-  }
+  if (courses.length === 0) { cont.className='empty'; cont.innerHTML='No hay cursos.'; return; }
   cont.className = '';
   cont.innerHTML = `<table>
-    <thead><tr><th>ID</th><th>Título</th><th>Tutor</th><th>Categoría</th><th>Precio</th><th>Estudiantes</th><th>Acciones</th></tr></thead>
+    <thead><tr><th>Título</th><th>Tutor</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr></thead>
     <tbody>
-      ${courses.map(c => `<tr>
-        <td style="font-family:monospace;font-size:12px;color:#6B7280;">${c.id}</td>
-        <td><strong>${c.titulo}</strong></td>
-        <td>${c.tutor || '-'}</td>
-        <td>${c.categoria || '-'}</td>
-        <td>${Number(c.precio) > 0 ? '$' + c.precio : '<span style="color:#10B981;font-weight:600;">Gratis</span>'}</td>
-        <td>${c.estudiantes || 0}</td>
-        <td style="white-space:nowrap;">
-          <button class="btn btn-outline btn-sm" onclick="editCourseAdmin('${c.id}')" style="margin-right:4px;">Editar</button>
-          <button class="btn btn-danger btn-sm" onclick="deleteCourseAdmin('${c.id}','${c.titulo.replace(/'/g,"\\'")}')">Eliminar</button>
-        </td>
-      </tr>`).join('')}
+      ${courses.map(c => {
+        const est = c.estado || 'activo';
+        const badge = est === 'activo' ? '<span class="badge badge-approved">Activo</span>'
+          : est === 'oculto' ? '<span class="badge badge-hidden">Oculto</span>'
+          : '<span class="badge badge-draft">Borrador</span>';
+        return `<tr>
+          <td><strong>${c.titulo}</strong><br><small style="color:#6B7280;font-family:monospace;">${c.id}</small></td>
+          <td>${c.tutor || '-'}</td>
+          <td>${Number(c.precio) > 0 ? '$' + c.precio : '<span style="color:#10B981;font-weight:600;">Gratis</span>'}</td>
+          <td>${badge}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-outline btn-sm" onclick="editCourseAdmin('${c.id}')" style="margin-right:4px;">Editar</button>
+            <button class="btn btn-primary btn-sm" onclick="openModulesEditor('${c.id}')" style="margin-right:4px;">Módulos</button>
+            <button class="btn btn-warning btn-sm" onclick="toggleVisibilityAdmin('${c.id}','${est}')" style="margin-right:4px;">${est === 'activo' ? 'Ocultar' : 'Activar'}</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteCourseAdmin('${c.id}','${c.titulo.replace(/'/g,"\\'")}')">Eliminar</button>
+          </td>
+        </tr>`;
+      }).join('')}
     </tbody>
   </table>`;
+}
+
+async function toggleVisibilityAdmin(id, currentEstado) {
+  const newEstado = currentEstado === 'activo' ? 'oculto' : 'activo';
+  const r = await apiCall('toggleCourseVisibility', { id, estado: newEstado, actor: user.email });
+  if (r.ok) { loadAdminCourses(); }
+  else {
+    // Demo local
+    const courses = JSON.parse(localStorage.getItem('punke_courses') || '[]');
+    const idx = courses.findIndex(c => c.id === id);
+    if (idx >= 0) { courses[idx].estado = newEstado; localStorage.setItem('punke_courses', JSON.stringify(courses)); }
+    loadAdminCourses();
+  }
 }
 
 document.getElementById('courseFormAdmin').addEventListener('submit', async (e) => {
@@ -431,16 +497,19 @@ document.getElementById('courseFormAdmin').addEventListener('submit', async (e) 
   const titulo = document.getElementById('courseTitleAdmin').value.trim();
   const descripcion = document.getElementById('courseDescAdmin').value.trim();
   const tutor = document.getElementById('courseTutorAdmin').value;
-  const categoria = document.getElementById('courseCatAdmin').value;
-  const nivel = document.getElementById('courseLevelAdmin').value;
-  const precio = Number(document.getElementById('coursePriceAdmin').value) || 0;
-  const imagen = document.getElementById('courseImageAdmin').value.trim();
   const msg = document.getElementById('courseMsgAdmin');
+  if (!titulo || !descripcion) { msg.innerHTML = '<div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:6px;font-size:13px;">Título y descripción requeridos</div>'; return; }
+  if (!tutor) { msg.innerHTML = '<div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:6px;font-size:13px;">Selecciona un tutor</div>'; return; }
 
-  if (!titulo || !descripcion) { msg.innerHTML = '<div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:6px;font-size:13px;">Título y descripción son requeridos</div>'; return; }
-  if (!tutor) { msg.innerHTML = '<div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:6px;font-size:13px;">Debes seleccionar un tutor</div>'; return; }
-
-  const payload = { titulo, descripcion, tutor, categoria, nivel, precio, imagen, actor: user.email };
+  const payload = {
+    titulo, descripcion, tutor,
+    categoria: document.getElementById('courseCatAdmin').value,
+    nivel: document.getElementById('courseLevelAdmin').value,
+    precio: Number(document.getElementById('coursePriceAdmin').value) || 0,
+    imagen: document.getElementById('courseImageAdmin').value.trim(),
+    estado: document.getElementById('courseEstadoAdmin').value,
+    actor: user.email
+  };
 
   let result;
   if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
@@ -452,7 +521,7 @@ document.getElementById('courseFormAdmin').addEventListener('submit', async (e) 
     } else {
       const newId = 'c_' + Date.now();
       courses.push({ id: newId, ...payload, modulos:'4', rating:'0', estudiantes:'0' });
-      result = { ok:true, id: newId };
+      result = { ok:true };
     }
     localStorage.setItem('punke_courses', JSON.stringify(courses));
   } else {
@@ -466,7 +535,7 @@ document.getElementById('courseFormAdmin').addEventListener('submit', async (e) 
     loadAdminCourses();
     setTimeout(() => { msg.innerHTML = ''; }, 2000);
   } else {
-    msg.innerHTML = `<div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:6px;font-size:13px;">${result.error || 'Error al guardar'}</div>`;
+    msg.innerHTML = `<div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:6px;font-size:13px;">${result.error || 'Error'}</div>`;
   }
 });
 
@@ -486,6 +555,7 @@ async function editCourseAdmin(id) {
   document.getElementById('courseLevelAdmin').value = course.nivel || 'Principiante';
   document.getElementById('coursePriceAdmin').value = course.precio || 0;
   document.getElementById('courseImageAdmin').value = course.imagen || '';
+  document.getElementById('courseEstadoAdmin').value = course.estado || 'activo';
 
   document.getElementById('formTitleAdmin').textContent = 'Editar curso';
   document.getElementById('submitBtnAdmin').textContent = 'Guardar cambios';
@@ -505,7 +575,7 @@ function resetFormAdmin() {
 }
 
 async function deleteCourseAdmin(id, titulo) {
-  if (!confirm(`¿Eliminar el curso "${titulo}"?\n\nEsto también eliminará todas las inscripciones asociadas.`)) return;
+  if (!confirm(`¿Eliminar "${titulo}"? Se borrarán inscripciones y módulos asociados.`)) return;
   let result;
   if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
     const courses = JSON.parse(localStorage.getItem('punke_courses') || '[]').filter(c => c.id !== id);
@@ -515,75 +585,215 @@ async function deleteCourseAdmin(id, titulo) {
     result = await apiCall('deleteCourse', { id, actor: user.email });
   }
   if (result.ok) loadAdminCourses();
-  else alert('Error: ' + (result.error || 'desconocido'));
+  else alert('Error: ' + (result.error || ''));
 }
 
-/* ====== ASIGNACIONES ====== */
+/* MÓDULOS (compartido con tutor) */
+async function openModulesEditor(courseId) {
+  const course = adminCoursesCache.find(c => c.id === courseId);
+  if (!course) return;
+  editingCourseIdModules = courseId;
+  document.getElementById('modulesCourseName').textContent = course.titulo;
+  document.getElementById('modulesEditor').style.display = 'block';
+
+  let modulos = [];
+  const r = await apiCall('getModules', { cursoId: courseId });
+  if (r.ok) modulos = r.modulos || [];
+  else modulos = JSON.parse(localStorage.getItem('punke_modulos_' + courseId) || '[]');
+
+  if (modulos.length === 0) {
+    modulos = [
+      { orden:1, titulo:'Módulo 1: Introducción', descripcion:'', lecciones:[
+        { titulo:'Bienvenida al curso', contenido:'' }, { titulo:'Configuración del entorno', contenido:'' },
+        { titulo:'Conceptos básicos', contenido:'' }, { titulo:'Primer proyecto', contenido:'' }
+      ]},
+      { orden:2, titulo:'Módulo 2: Fundamentos', descripcion:'', lecciones:[
+        { titulo:'Variables y estructuras', contenido:'' }, { titulo:'Control de flujo', contenido:'' },
+        { titulo:'Funciones y modularidad', contenido:'' }, { titulo:'Ejercicios prácticos', contenido:'' }
+      ]},
+      { orden:3, titulo:'Módulo 3: Intermedio', descripcion:'', lecciones:[
+        { titulo:'Objetos y clases', contenido:'' }, { titulo:'Manejo de errores', contenido:'' },
+        { titulo:'Trabajar con APIs', contenido:'' }, { titulo:'Proyecto integrador', contenido:'' }
+      ]},
+      { orden:4, titulo:'Módulo 4: Proyecto Final', descripcion:'', lecciones:[
+        { titulo:'Diseño de la aplicación', contenido:'' }, { titulo:'Implementación', contenido:'' },
+        { titulo:'Pruebas y calidad', contenido:'' }, { titulo:'Entrega final', contenido:'' }
+      ]}
+    ];
+  }
+  editingModules = modulos;
+  renderModulesEditor();
+  document.getElementById('modulesEditor').scrollIntoView({ behavior:'smooth' });
+}
+
+function closeModulesEditor() {
+  document.getElementById('modulesEditor').style.display = 'none';
+  editingModules = [];
+  editingCourseIdModules = null;
+}
+
+function renderModulesEditor() {
+  const cont = document.getElementById('modulesList');
+  if (editingModules.length === 0) { cont.innerHTML = '<div class="empty">No hay módulos.</div>'; return; }
+  cont.innerHTML = editingModules.map((m, mi) => `
+    <div class="module-card">
+      <div class="module-head">
+        <div style="display:flex;gap:8px;align-items:center;flex:1;">
+          <span style="font-size:12px;color:#6B7280;">#${m.orden}</span>
+          <input type="text" value="${(m.titulo||'').replace(/"/g,'&quot;')}" onchange="editingModules[${mi}].titulo = this.value" style="padding:4px 8px;border:1px solid #E5E7EB;border-radius:6px;font-size:13px;font-family:inherit;flex:1;">
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="removeModule(${mi})">Eliminar</button>
+      </div>
+      <div class="module-body">
+        <div style="margin-bottom:10px;font-size:12px;color:#6B7280;font-weight:600;">LECCIONES (${(m.lecciones||[]).length})</div>
+        ${(m.lecciones || []).map((l, li) => `
+          <div class="lesson-row">
+            <input type="text" value="${(l.titulo||'').replace(/"/g,'&quot;')}" onchange="editingModules[${mi}].lecciones[${li}].titulo = this.value">
+            <button class="btn btn-danger btn-sm" onclick="removeLesson(${mi}, ${li})">X</button>
+          </div>
+        `).join('')}
+        <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="addLesson(${mi})">+ Agregar lección</button>
+        <div style="margin-top:12px;">
+          <button class="btn btn-primary btn-sm" onclick="saveModule(${mi})">Guardar cambios del módulo</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addLesson(mi) {
+  if (!editingModules[mi].lecciones) editingModules[mi].lecciones = [];
+  editingModules[mi].lecciones.push({ titulo:'Nueva lección', contenido:'' });
+  renderModulesEditor();
+}
+function removeLesson(mi, li) { editingModules[mi].lecciones.splice(li, 1); renderModulesEditor(); }
+function removeModule(mi) { if (!confirm('¿Eliminar módulo?')) return; editingModules.splice(mi, 1); renderModulesEditor(); }
+function addModule() {
+  const newOrden = editingModules.length + 1;
+  editingModules.push({ orden: newOrden, titulo:'Módulo ' + newOrden, descripcion:'', lecciones:[] });
+  renderModulesEditor();
+}
+
+async function saveModule(mi) {
+  const m = editingModules[mi];
+  const payload = {
+    id: m.id || '',
+    cursoId: editingCourseIdModules,
+    orden: m.orden, titulo: m.titulo, descripcion: m.descripcion || '',
+    lecciones: JSON.stringify(m.lecciones || []),
+    actor: user.email
+  };
+  const r = await apiCall('saveModule', payload);
+  if (r.ok) {
+    if (!m.id) m.id = r.id;
+    alert('Módulo guardado');
+  } else {
+    const key = 'punke_modulos_' + editingCourseIdModules;
+    const mods = JSON.parse(localStorage.getItem(key) || '[]');
+    if (m.id) {
+      const idx = mods.findIndex(x => x.id === m.id);
+      if (idx >= 0) mods[idx] = { ...mods[idx], ...payload };
+    } else {
+      m.id = 'mod_' + Date.now();
+      mods.push({ ...payload, id: m.id });
+    }
+    localStorage.setItem(key, JSON.stringify(mods));
+    alert('Módulo guardado (demo local)');
+  }
+}
+
+/* ASIGNACIONES */
 async function loadEnrollments() {
   const cont = document.getElementById('enrollmentsList');
   const userSel = document.getElementById('assignUserSelect');
   const courseSel = document.getElementById('assignCourseSelect');
-
   const r = await apiCall('getEnrollments', {});
-  if (!r.ok) {
-    cont.className = 'empty';
-    cont.innerHTML = 'Sin datos en modo demo. Configura el API_URL para gestionar asignaciones.';
-    return;
-  }
-
+  if (!r.ok) { cont.className='empty'; cont.innerHTML='Sin datos en modo demo.'; return; }
   const estudiantes = (r.usuarios || []).filter(u => u.rol === 'estudiante' || u.rol === 'student');
-  userSel.innerHTML = '<option value="">Selecciona estudiante</option>' +
-    estudiantes.map(u => `<option value="${u.id}">${u.nombre} (${u.email})</option>`).join('');
-  courseSel.innerHTML = '<option value="">Selecciona curso</option>' +
-    (r.cursos || []).map(c => `<option value="${c.id}">${c.titulo}</option>`).join('');
-
+  userSel.innerHTML = '<option value="">Selecciona</option>' + estudiantes.map(u => `<option value="${u.id}">${u.nombre} (${u.email})</option>`).join('');
+  courseSel.innerHTML = '<option value="">Selecciona</option>' + (r.cursos || []).map(c => `<option value="${c.id}">${c.titulo}</option>`).join('');
   const inscripciones = r.inscripciones || [];
-  if (inscripciones.length === 0) {
-    cont.className = 'empty';
-    cont.innerHTML = 'No hay inscripciones registradas.';
-    return;
-  }
+  if (inscripciones.length === 0) { cont.className='empty'; cont.innerHTML='No hay inscripciones.'; return; }
   cont.className = '';
-  cont.innerHTML = `<table>
-    <thead><tr><th>Estudiante</th><th>Email</th><th>Curso</th><th>Progreso</th><th>Estado</th><th>Acción</th></tr></thead>
-    <tbody>
-      ${inscripciones.map(i => `<tr>
-        <td>${i.usuario.nombre || '-'}</td>
-        <td>${i.usuario.email || '-'}</td>
-        <td>${i.curso.titulo || '-'}</td>
-        <td>${i.progreso || 0}%</td>
-        <td>${i.aprobado === 'si' ? '<span class="badge badge-approved">Aprobado</span>' : '<span class="badge badge-pending">En progreso</span>'}</td>
-        <td><button class="btn btn-danger btn-sm" onclick="unassignCourse('${i.id}')">Quitar</button></td>
-      </tr>`).join('')}
-    </tbody>
-  </table>`;
+  cont.innerHTML = `<table><thead><tr><th>Estudiante</th><th>Curso</th><th>Progreso</th><th>Estado</th><th>Acción</th></tr></thead><tbody>
+    ${inscripciones.map(i => `<tr>
+      <td>${i.usuario.nombre||'-'}</td><td>${i.curso.titulo||'-'}</td>
+      <td>${i.progreso||0}%</td>
+      <td>${i.aprobado === 'si' ? '<span class="badge badge-approved">Aprobado</span>' : '<span class="badge badge-pending">En progreso</span>'}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="unassignCourse('${i.id}')">Quitar</button></td>
+    </tr>`).join('')}
+  </tbody></table>`;
 }
 
 async function assignCourse() {
   const usuarioId = document.getElementById('assignUserSelect').value;
   const cursoId = document.getElementById('assignCourseSelect').value;
   const msg = document.getElementById('assignMsg');
-
-  if (!usuarioId || !cursoId) {
-    msg.innerHTML = '<div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:6px;font-size:13px;">Selecciona estudiante y curso</div>';
-    return;
-  }
-
+  if (!usuarioId || !cursoId) { msg.innerHTML='<div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:6px;font-size:13px;">Selecciona estudiante y curso</div>'; return; }
   const r = await apiCall('assignCourse', { usuarioId, cursoId, actor: user.email });
   if (r.ok) {
-    msg.innerHTML = '<div style="background:#D1FAE5;color:#065F46;padding:10px;border-radius:6px;font-size:13px;">Curso asignado correctamente</div>';
+    msg.innerHTML = '<div style="background:#D1FAE5;color:#065F46;padding:10px;border-radius:6px;font-size:13px;">Curso asignado</div>';
     setTimeout(() => { msg.innerHTML = ''; loadEnrollments(); }, 1500);
   } else {
     msg.innerHTML = `<div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:6px;font-size:13px;">${r.error || 'Error'}</div>`;
   }
 }
 
-async function unassignCourse(inscripcionId) {
-  if (!confirm('¿Quitar esta asignación?')) return;
-  const r = await apiCall('unassignCourse', { inscripcionId });
+async function unassignCourse(id) {
+  if (!confirm('¿Quitar asignación?')) return;
+  const r = await apiCall('unassignCourse', { inscripcionId: id });
   if (r.ok) loadEnrollments();
   else alert(r.error || 'Error');
 }
+
+/* PERFIL */
+async function loadProfile() {
+  const cur = JSON.parse(localStorage.getItem('punke_user') || '{}');
+  const prof = { ...cur };
+  const r = await apiCall('getProfile', { userId: user.id });
+  if (r.ok && r.profile) Object.assign(prof, r.profile);
+
+  const avatarEl = document.getElementById('profileAvatar');
+  if (prof.foto) avatarEl.innerHTML = `<img src="${prof.foto}" alt="">`;
+  else avatarEl.textContent = (prof.nombre || 'A').charAt(0).toUpperCase();
+  document.getElementById('profileName').textContent = prof.nombre || 'Admin';
+  document.getElementById('profileBio').textContent = prof.bio || 'Sin biografía';
+
+  document.getElementById('pName').value = prof.nombre || '';
+  document.getElementById('pPhoto').value = prof.foto || '';
+  document.getElementById('pBio').value = prof.bio || '';
+  document.getElementById('pBirth').value = prof.fechaNacimiento || '';
+  document.getElementById('pDocType').value = prof.tipoDocumento || '';
+  document.getElementById('pDocNum').value = prof.numeroDocumento || '';
+  document.getElementById('pPhone').value = prof.telefono || '';
+}
+
+document.getElementById('profileForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById('profileMsg');
+  const data = {
+    userId: user.id,
+    nombre: document.getElementById('pName').value.trim(),
+    foto: document.getElementById('pPhoto').value.trim(),
+    bio: document.getElementById('pBio').value.trim(),
+    fechaNacimiento: document.getElementById('pBirth').value,
+    tipoDocumento: document.getElementById('pDocType').value,
+    numeroDocumento: document.getElementById('pDocNum').value.trim(),
+    telefono: document.getElementById('pPhone').value.trim()
+  };
+  const r = await apiCall('updateProfile', data);
+  if (r.ok) {
+    const cur = JSON.parse(localStorage.getItem('punke_user') || '{}');
+    Object.assign(cur, data); delete cur.userId;
+    localStorage.setItem('punke_user', JSON.stringify(cur));
+    updateUserDisplay();
+    msg.innerHTML = '<div style="background:#D1FAE5;color:#065F46;padding:10px;border-radius:6px;font-size:13px;">Perfil actualizado</div>';
+    loadProfile();
+    setTimeout(() => { msg.innerHTML = ''; }, 2500);
+  } else {
+    msg.innerHTML = `<div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:6px;font-size:13px;">${r.error || 'Error'}</div>`;
+  }
+});
 
 loadDashboard();
 </script>

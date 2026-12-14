@@ -68,7 +68,7 @@ a{color:inherit;text-decoration:none;}
 <div id="courseContent" style="display:none;"></div>
 
 <script>exec
-const CONFIG = { LOGO_URL: "", API_URL: "https://script.google.com/macros/s/AKfycbxhy2wxeorygo_nyN4DbAiz31w9trgC1gWTHe2RSRNsBFIMQIjDlvgiHIXFL28tM5pTrA/exec" };
+const CONFIG = { LOGO_URL: "", API_URL: "https://script.google.com/macros/s/AKfycbwCcNddafEwHYRoSTvx-O0t63YPBnBBEhdxeSIGUeCOYzFzxPXHRzMpSe0neEdrlbtBTQ/exec" };
 if (CONFIG.LOGO_URL) {
   const img = document.getElementById('logoImg');
   img.src = CONFIG.LOGO_URL;
@@ -155,6 +155,13 @@ async function init() {
     document.getElementById('loading').innerHTML = '<div style="padding:20px;text-align:center;">Curso no encontrado. <a href="index.html" style="color:#2563EB;">Volver al inicio</a></div>';
     return;
   }
+
+
+  // Si el curso no está activo, mostrar aviso
+if (curso.estado && curso.estado !== 'activo') {
+  document.getElementById('loading').innerHTML = '<div style="padding:40px 20px;text-align:center;color:#6B7280;"><h2 style="font-family:Lora,serif;">Curso no disponible</h2><p style="margin-top:12px;">Este curso no está disponible actualmente.</p><p style="margin-top:20px;"><a href="index.html" style="color:#2563EB;">Ver otros cursos</a></p></div>';
+  return;
+}
 
   renderCourse(curso);
 }

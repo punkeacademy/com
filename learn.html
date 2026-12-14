@@ -113,7 +113,7 @@ a{color:inherit;text-decoration:none;}
 </div>
 
 <script>
-const CONFIG = { LOGO_URL: "", API_URL: "https://script.google.com/macros/s/AKfycbxhy2wxeorygo_nyN4DbAiz31w9trgC1gWTHe2RSRNsBFIMQIjDlvgiHIXFL28tM5pTrA/exec" };
+const CONFIG = { LOGO_URL: "", API_URL: "https://script.google.com/macros/s/AKfycbwCcNddafEwHYRoSTvx-O0t63YPBnBBEhdxeSIGUeCOYzFzxPXHRzMpSe0neEdrlbtBTQ/exec" };
 if (CONFIG.LOGO_URL) {
   const img = document.getElementById('logoImg');
   img.src = CONFIG.LOGO_URL;
@@ -169,38 +169,59 @@ function buildContent(title, intro, objectives) {
   `;
 }
 
-function buildModules() {
-  return [
-    { id:'m1', title:'Módulo 1: Introducción', lessons:[
-      { id:'m1-l1', title:'Bienvenida al curso', content: buildContent('Bienvenida al curso', 'En esta primera lección conocerás los objetivos del curso, la metodología y cómo aprovechar al máximo cada módulo.', ['Entender la estructura del curso','Configurar tu entorno de trabajo','Conocer al instructor']) },
-      { id:'m1-l2', title:'Configuración del entorno', content: buildContent('Configuración del entorno', 'Vamos a preparar todas las herramientas que necesitarás durante el curso.', ['Instalar el software necesario','Configurar tu editor','Verificar la instalación']) },
-      { id:'m1-l3', title:'Conceptos básicos', content: buildContent('Conceptos básicos', 'Antes de empezar a crear es fundamental entender los conceptos fundamentales que usaremos durante todo el curso.', ['Comprender la terminología','Identificar elementos clave','Aplicar en ejemplos']) },
-      { id:'m1-l4', title:'Primer proyecto', content: buildContent('Primer proyecto', 'Vamos a crear tu primer proyecto desde cero. Aplicarás lo aprendido en un caso real y tangible.', ['Crear la estructura','Implementar lo básico','Verificar el resultado']) }
-    ]},
-    { id:'m2', title:'Módulo 2: Fundamentos', lessons:[
-      { id:'m2-l1', title:'Variables y estructuras', content: buildContent('Variables y estructuras', 'Aprenderás a organizar la información y manipular datos de forma eficiente.', ['Declarar y usar variables','Trabajar con estructuras','Manejar tipos correctamente']) },
-      { id:'m2-l2', title:'Control de flujo', content: buildContent('Control de flujo', 'Los programas necesitan tomar decisiones. Aprenderás condicionales, bucles y funciones.', ['Escribir condicionales','Crear bucles eficientes','Diseñar funciones']) },
-      { id:'m2-l3', title:'Funciones y modularidad', content: buildContent('Funciones y modularidad', 'El código bien organizado es más fácil de mantener. Aquí aprenderás a estructurar tus funciones.', ['Definir funciones','Aplicar parámetros','Organizar código']) },
-      { id:'m2-l4', title:'Ejercicios prácticos', content: buildContent('Ejercicios prácticos', 'Pondremos a prueba todo lo aprendido con una serie de ejercicios guiados.', ['Resolver problemas','Depurar errores','Aplicar buenas prácticas']) }
-    ]},
-    { id:'m3', title:'Módulo 3: Intermedio', lessons:[
-      { id:'m3-l1', title:'Objetos y clases', content: buildContent('Objetos y clases', 'Modela el mundo real con objetos y clases. Aprenderás los principios de la programación orientada a objetos.', ['Crear objetos y clases','Aplicar herencia','Entender encapsulamiento']) },
-      { id:'m3-l2', title:'Manejo de errores', content: buildContent('Manejo de errores', 'Los errores son inevitables. Aprenderás a detectarlos, gestionarlos y prevenirlos.', ['Identificar tipos de errores','Usar validaciones','Registrar logs útiles']) },
-      { id:'m3-l3', title:'Trabajar con APIs', content: buildContent('Trabajar con APIs', 'Conecta tu aplicación con servicios externos y consume información en tiempo real.', ['Consumir APIs REST','Manejar asincronía','Autenticar peticiones']) },
-      { id:'m3-l4', title:'Proyecto integrador', content: buildContent('Proyecto integrador', 'Integraremos todos los conocimientos en una aplicación completa y funcional.', ['Diseñar la arquitectura','Implementar funcionalidades','Probar el resultado']) }
-    ]},
-    { id:'m4', title:'Módulo 4: Proyecto Final', lessons:[
-      { id:'m4-l1', title:'Diseño de la aplicación', content: buildContent('Diseño de la aplicación', 'Planificaremos el proyecto final, definiendo alcance, objetivos y estructura.', ['Definir el alcance','Diseñar la interfaz','Planificar tareas']) },
-      { id:'m4-l2', title:'Implementación', content: buildContent('Implementación', 'Manos a la obra: construiremos paso a paso la aplicación final.', ['Escribir el código','Integrar componentes','Aplicar mejoras']) },
-      { id:'m4-l3', title:'Pruebas y calidad', content: buildContent('Pruebas y calidad', 'Verificaremos que todo funciona correctamente y cumple los estándares de calidad.', ['Aplicar pruebas','Validar escenarios','Corregir problemas']) },
-      { id:'m4-l4', title:'Entrega final', content: buildContent('Entrega final', 'Prepárate para presentar y publicar tu proyecto.', ['Preparar el despliegue','Documentar el proyecto','Presentar el resultado']) }
-    ]}
-  ];
+async function loadModulesFromBackend() {
+  // Intentar cargar desde backend primero
+  if (!CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    try {
+      const res = await fetch(CONFIG.API_URL + '?action=getModules&cursoId=' + encodeURIComponent(cursoId), { redirect:'follow' });
+      const data = await res.json();
+      if (data.ok && data.modulos && data.modulos.length > 0) {
+        return data.modulos.map((m, mi) => ({
+          id: m.id || 'm' + (mi + 1),
+          title: m.titulo,
+          lessons: (m.lecciones || []).map((l, li) => ({
+            id: (m.id || 'm' + (mi + 1)) + '-l' + (li + 1),
+            title: l.titulo || 'Lección ' + (li + 1),
+            content: `<div class="lesson-breadcrumb">Lección</div>
+              <h1>${l.titulo || 'Lección'}</h1>
+              <div class="video-placeholder">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                <p>Video de la lección</p>
+              </div>
+              ${l.contenido ? `<div style="line-height:1.7;">${l.contenido}</div>` : '<p>Contenido de la lección.</p>'}
+            `
+          }))
+        }));
+      }
+    } catch(e) {}
+  }
+  // Fallback: localStorage
+  const localMods = JSON.parse(localStorage.getItem('punke_modulos_' + cursoId) || '[]');
+  if (localMods.length > 0) {
+    return localMods.sort((a,b) => (a.orden||0) - (b.orden||0)).map((m, mi) => ({
+      id: m.id || 'm' + (mi + 1),
+      title: m.titulo,
+      lessons: (m.lecciones || []).map((l, li) => ({
+        id: (m.id || 'm' + (mi + 1)) + '-l' + (li + 1),
+        title: l.titulo || 'Lección ' + (li + 1),
+        content: `<div class="lesson-breadcrumb">Lección</div>
+          <h1>${l.titulo || 'Lección'}</h1>
+          <div class="video-placeholder">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <p>Video de la lección</p>
+          </div>
+          ${l.contenido ? `<div style="line-height:1.7;">${l.contenido}</div>` : '<p>Contenido de la lección.</p>'}
+        `
+      }))
+    }));
+  }
+  // Fallback final: módulos por defecto (4x4)
+  return null;
 }
 
-const MODULES = buildModules();
-const ALL_LESSONS = MODULES.flatMap(m => m.lessons);
-const TOTAL = ALL_LESSONS.length;
+let MODULES = [];
+let ALL_LESSONS = [];
+let TOTAL = 0;
 
 const QUIZ = [
   { q:'¿Qué significa HTML?', options:['Home Tool Markup Language','HyperText Markup Language','High Tech Modern Language','Hyperlink Machine Language'], correct:1 },
@@ -300,6 +321,21 @@ async function loadCourseInfo() {
     return;
   }
   document.getElementById('headerCourseName').textContent = curso.titulo;
+
+  // Cargar módulos dinámicamente
+  let modulos = await loadModulesFromBackend();
+  if (!modulos) {
+    // Usar los 4x4 por defecto
+    modulos = buildDefaultModules();
+  }
+  MODULES = modulos;
+  ALL_LESSONS = MODULES.flatMap(m => m.lessons);
+  TOTAL = ALL_LESSONS.length;
+
+  // Recomputar completados con la nueva estructura (solo los que existen)
+  const validIds = new Set(ALL_LESSONS.map(l => l.id));
+  completed = new Set(Array.from(completed).filter(id => validIds.has(id)));
+
   document.getElementById('loading').style.display = 'none';
   document.getElementById('app').style.display = 'grid';
   renderMenu();
@@ -340,6 +376,42 @@ function renderMenu() {
   document.getElementById('globalProgress').style.width = progress + '%';
   document.getElementById('progressText').textContent = progress + '% completado (' + completed.size + '/' + TOTAL + ')';
 }
+
+
+
+
+
+function buildDefaultModules() {
+  return [
+    { id:'m1', title:'Módulo 1: Introducción', lessons:[
+      { id:'m1-l1', title:'Bienvenida al curso', content: buildContent('Bienvenida al curso', 'En esta primera lección conocerás los objetivos del curso.', ['Entender la estructura','Configurar entorno','Conocer al instructor']) },
+      { id:'m1-l2', title:'Configuración del entorno', content: buildContent('Configuración del entorno', 'Prepararemos las herramientas necesarias.', ['Instalar software','Configurar editor','Verificar instalación']) },
+      { id:'m1-l3', title:'Conceptos básicos', content: buildContent('Conceptos básicos', 'Entenderemos los conceptos fundamentales.', ['Terminología','Elementos clave','Ejemplos']) },
+      { id:'m1-l4', title:'Primer proyecto', content: buildContent('Primer proyecto', 'Tu primer proyecto desde cero.', ['Estructura','Implementación básica','Verificación']) }
+    ]},
+    { id:'m2', title:'Módulo 2: Fundamentos', lessons:[
+      { id:'m2-l1', title:'Variables y estructuras', content: buildContent('Variables y estructuras', 'Organiza información eficientemente.', ['Variables','Estructuras','Tipos']) },
+      { id:'m2-l2', title:'Control de flujo', content: buildContent('Control de flujo', 'Condicionales y bucles.', ['Condicionales','Bucles','Funciones']) },
+      { id:'m2-l3', title:'Funciones y modularidad', content: buildContent('Funciones y modularidad', 'Código organizado y mantenible.', ['Definir funciones','Parámetros','Organizar']) },
+      { id:'m2-l4', title:'Ejercicios prácticos', content: buildContent('Ejercicios prácticos', 'Aplicar lo aprendido.', ['Resolver problemas','Depurar','Buenas prácticas']) }
+    ]},
+    { id:'m3', title:'Módulo 3: Intermedio', lessons:[
+      { id:'m3-l1', title:'Objetos y clases', content: buildContent('Objetos y clases', 'Programación orientada a objetos.', ['Objetos','Clases','Herencia']) },
+      { id:'m3-l2', title:'Manejo de errores', content: buildContent('Manejo de errores', 'Detectar y gestionar errores.', ['Tipos','Validaciones','Logs']) },
+      { id:'m3-l3', title:'Trabajar con APIs', content: buildContent('Trabajar con APIs', 'Consume servicios externos.', ['REST','Asincronía','Autenticación']) },
+      { id:'m3-l4', title:'Proyecto integrador', content: buildContent('Proyecto integrador', 'Aplicación completa.', ['Arquitectura','Funcionalidades','Testing']) }
+    ]},
+    { id:'m4', title:'Módulo 4: Proyecto Final', lessons:[
+      { id:'m4-l1', title:'Diseño de la aplicación', content: buildContent('Diseño de la aplicación', 'Planifica tu proyecto final.', ['Alcance','Interfaz','Planificación']) },
+      { id:'m4-l2', title:'Implementación', content: buildContent('Implementación', 'Construye la aplicación.', ['Código','Componentes','Mejoras']) },
+      { id:'m4-l3', title:'Pruebas y calidad', content: buildContent('Pruebas y calidad', 'Verifica que todo funcione.', ['Pruebas','Escenarios','Correcciones']) },
+      { id:'m4-l4', title:'Entrega final', content: buildContent('Entrega final', 'Presenta tu proyecto.', ['Despliegue','Documentación','Presentación']) }
+    ]}
+  ];
+}
+
+
+
 
 function openLesson(lessonId) {
   currentLessonId = lessonId;
