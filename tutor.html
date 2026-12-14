@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Punke - Panel Tutor</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2563EB;--blue-dark:#1E40AF;--gray:#6B7280;--bg:#F7F9FA;--border:#E5E7EB;--text:#111827;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;color:var(--text);background:var(--bg);}
+h1,h2,h3,.serif{font-family:'Lora',serif;}
+a{color:inherit;text-decoration:none;}
+.layout{display:grid;grid-template-columns:260px 1fr;min-height:100vh;}
+.sidebar{background:#fff;border-right:1px solid var(--border);padding:24px 20px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;}
+.logo{display:flex;align-items:center;gap:8px;font-family:'Lora',serif;font-size:22px;font-weight:700;color:var(--blue);margin-bottom:32px;padding:0 8px;}
+.logo img{height:36px;object-fit:contain;}
+.menu{list-style:none;flex:1;}
+.menu li button{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:8px;font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px;cursor:pointer;border:none;background:transparent;width:100%;text-align:left;font-family:inherit;}
+.menu li button:hover{background:var(--bg);}
+.menu li button.active{background:#EFF6FF;color:var(--blue);font-weight:600;}
+.menu svg{width:18px;height:18px;}
+.sidebar-footer{padding-top:16px;border-top:1px solid var(--border);font-size:13px;}
+.sidebar-footer .user-name{font-weight:600;margin-bottom:2px;}
+.sidebar-footer .user-email{color:var(--gray);font-size:12px;margin-bottom:12px;}
+.logout-btn{color:#DC2626;font-size:13px;font-weight:600;cursor:pointer;background:none;border:none;font-family:inherit;padding:0;}
+.main{padding:32px 40px;max-width:1200px;}
+.main h1{font-size:32px;margin-bottom:8px;}
+.subtitle{color:var(--gray);margin-bottom:32px;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+.card{background:#fff;border-radius:12px;padding:24px;border:1px solid var(--border);margin-bottom:20px;}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px;}
+.form-group textarea{resize:vertical;min-height:80px;}
+.btn{padding:9px 16px;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;border:none;font-family:inherit;}
+.btn-primary{background:var(--blue);color:#fff;}
+.btn-primary:hover{background:var(--blue-dark);}
+.btn-outline{background:#fff;border:1px solid var(--border);}
+.btn-sm{padding:6px 12px;font-size:12px;}
+table{width:100%;border-collapse:collapse;font-size:14px;}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--border);}
+th{background:var(--bg);font-weight:600;font-size:13px;}
+.empty{text-align:center;padding:40px;color:var(--gray);}
+@media(max-width:900px){.layout{grid-template-columns:1fr;}.sidebar{position:static;height:auto;}.main{padding:20px;}}
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <aside class="sidebar">
+    <a href="index.html" class="logo">
+      <img id="logoImg" src="https://static.wixstatic.com/media/1580a1_49c5e261837d47559bffdca0f03228c4~mv2.png/v1/fill/w_117,h_87,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo_edited.png" alt="Punke" style="display:none;">
+      <span id="logoText">Punke</span>
+    </a>
+    <ul class="menu">
+      <li><button class="active" data-tab="sessions">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Sesiones
+      </button></li>
+      <li><button data-tab="attendance">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Asistencia
+      </button></li>
+      <li><button data-tab="students">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>Estudiantes
+      </button></li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="user-name" id="userName">Tutor</div>
+      <div class="user-email" id="userEmail">-</div>
+      <button class="logout-btn" onclick="logout()">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div id="tab-sessions" class="tab-content active">
+      <h1>Sesiones</h1>
+      <p class="subtitle">Crea y gestiona las sesiones en vivo de tus cursos.</p>
+
+      <div class="card">
+        <h3 style="margin-bottom:16px;">Crear nueva sesión</h3>
+        <div class="form-group"><label>Curso</label><select id="sessionCourse"><option value="c1">Fundamentos de JavaScript</option><option value="c2">Diseño UI/UX Profesional</option></select></div>
+        <div class="form-group"><label>Título</label><input type="text" id="sessionTitle" placeholder="Ej: Clase de introducción"></div>
+        <div class="form-group"><label>Fecha</label><input type="date" id="sessionDate"></div>
+        <div class="form-group"><label>Hora</label><input type="time" id="sessionTime"></div>
+        <div class="form-group"><label>Enlace (Zoom/Meet)</label><input type="url" id="sessionLink" placeholder="https://..."></div>
+        <button class="btn btn-primary" onclick="createSession()">Crear sesión</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:16px;">Sesiones creadas</h3>
+        <div id="sessionsList" class="empty">Cargando...</div>
+      </div>
+    </div>
+
+    <div id="tab-attendance" class="tab-content">
+      <h1>Control de asistencia</h1>
+      <p class="subtitle">Marca la asistencia de los estudiantes por sesión.</p>
+      <div class="card">
+        <div class="form-group"><label>Sesión</label><select id="attSessionSelect"><option value="">Selecciona una sesión</option></select></div>
+        <div id="attendanceList"></div>
+      </div>
+    </div>
+
+    <div id="tab-students" class="tab-content">
+      <h1>Estudiantes inscritos</h1>
+      <p class="subtitle">Consulta el progreso de tus estudiantes.</p>
+      <div class="card">
+        <div class="form-group"><label>Curso</label><select id="studentsCourseSelect"><option value="c1">Fundamentos de JavaScript</option><option value="c2">Diseño UI/UX Profesional</option></select></div>
+        <div id="studentsList"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const CONFIG = { LOGO_URL: "https://static.wixstatic.com/media/1580a1_49c5e261837d47559bffdca0f03228c4~mv2.png/v1/fill/w_117,h_87,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo_edited.png", API_URL: "https://script.google.com/macros/s/AKfycbwrHBAV0F_4VuYMIQU8G5Gk6j7-iGi_lMa_NyPDjvYvmK7cI0PmA-NqtS9HCTZP_dnEfw/exec" };
+if (CONFIG.LOGO_URL) {
+  const img = document.getElementById('logoImg');
+  img.src = CONFIG.LOGO_URL;
+  img.style.display = 'block';
+  document.getElementById('logoText').style.display = 'none';
+}
+
+const userStr = localStorage.getItem('punke_user');
+if (!userStr) location.href = 'auth.html';
+const user = JSON.parse(userStr || '{}');
+document.getElementById('userName').textContent = user.nombre || 'Tutor';
+document.getElementById('userEmail').textContent = user.email || '';
+
+if (user.rol === 'admin') location.href = 'admin.html';
+if (user.rol === 'estudiante') location.href = 'student.html';
+
+document.querySelectorAll('.menu button[data-tab]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.menu button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+function logout() {
+  localStorage.removeItem('punke_user');
+  localStorage.removeItem('punke_token');
+  location.href = 'index.html';
+}
+
+async function apiCall(action, data) {
+  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    return { ok:false, demo:true };
+  }
+  try {
+    const body = new URLSearchParams({ action, ...data });
+    const res = await fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' });
+    return await res.json();
+  } catch(e) { return { ok:false }; }
+}
+
+async function createSession() {
+  const cursoId = document.getElementById('sessionCourse').value;
+  const titulo = document.getElementById('sessionTitle').value.trim();
+  const fecha = document.getElementById('sessionDate').value;
+  const hora = document.getElementById('sessionTime').value;
+  const enlace = document.getElementById('sessionLink').value;
+  if (!titulo) { alert('Ingresa un título'); return; }
+
+  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    const sessions = JSON.parse(localStorage.getItem('punke_sessions') || '[]');
+    sessions.push({ id:'s_'+Date.now(), cursoId, titulo, fecha, hora, enlace });
+    localStorage.setItem('punke_sessions', JSON.stringify(sessions));
+  } else {
+    const r = await apiCall('createSession', { cursoId, titulo, fecha, hora, enlace });
+    if (!r.ok) { alert(r.error || 'Error'); return; }
+  }
+
+  document.getElementById('sessionTitle').value = '';
+  document.getElementById('sessionDate').value = '';
+  document.getElementById('sessionTime').value = '';
+  document.getElementById('sessionLink').value = '';
+  loadSessions();
+}
+
+async function loadSessions() {
+  let sessions = [];
+  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    sessions = JSON.parse(localStorage.getItem('punke_sessions') || '[]');
+  } else {
+    const r = await apiCall('getSessions', {});
+    if (r.ok) sessions = r.sesiones || [];
+  }
+  const list = document.getElementById('sessionsList');
+  if (sessions.length === 0) {
+    list.className = 'empty';
+    list.innerHTML = 'No hay sesiones creadas aún.';
+    return;
+  }
+  list.className = '';
+  list.innerHTML = `<table><thead><tr><th>Curso</th><th>Título</th><th>Fecha</th><th>Hora</th><th>Enlace</th></tr></thead><tbody>
+    ${sessions.map(s => `<tr><td>${s.cursoId}</td><td>${s.titulo}</td><td>${s.fecha}</td><td>${s.hora}</td><td>${s.enlace?'<a href="'+s.enlace+'" target="_blank" style="color:#2563EB;">Abrir</a>':'-'}</td></tr>`).join('')}
+  </tbody></table>`;
+
+  const sel = document.getElementById('attSessionSelect');
+  sel.innerHTML = '<option value="">Selecciona una sesión</option>' + sessions.map(s => `<option value="${s.id}">${s.titulo}</option>`).join('');
+}
+
+document.getElementById('studentsCourseSelect').addEventListener('change', loadStudents);
+
+async function loadStudents() {
+  const cursoId = document.getElementById('studentsCourseSelect').value;
+  const cont = document.getElementById('studentsList');
+  let inscripciones = [];
+  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    cont.innerHTML = '<div class="empty">Sin datos en modo demo. Los estudiantes reales aparecerán aquí.</div>';
+    return;
+  }
+  const r = await apiCall('getInscriptionsByCourse', { cursoId });
+  if (r.ok) inscripciones = r.inscripciones || [];
+  if (inscripciones.length === 0) {
+    cont.innerHTML = '<div class="empty">Sin estudiantes inscritos.</div>';
+    return;
+  }
+  cont.innerHTML = `<table><thead><tr><th>Nombre</th><th>Email</th><th>Progreso</th><th>Evaluación</th></tr></thead><tbody>
+    ${inscripciones.map(i => `<tr><td>${i.usuario.nombre||'-'}</td><td>${i.usuario.email||'-'}</td><td>${i.progreso||0}%</td><td>${i.evaluacion||'-'}</td></tr>`).join('')}
+  </tbody></table>`;
+}
+
+loadSessions();
+</script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Punke - Instructores</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2563EB;--blue-dark:#1E40AF;--gray:#6B7280;--bg:#F7F9FA;--border:#E5E7EB;--text:#111827;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;color:var(--text);background:#fff;}
+h1,h2,h3,.serif{font-family:'Lora',serif;}
+a{color:inherit;text-decoration:none;}
+.container{max-width:1200px;margin:0 auto;padding:0 24px;}
+.header{background:#fff;border-bottom:1px solid var(--border);padding:14px 0;}
+.header-inner{display:flex;justify-content:space-between;align-items:center;}
+.logo{display:flex;align-items:center;gap:8px;font-family:'Lora',serif;font-size:22px;font-weight:700;color:var(--blue);}
+.logo img{height:36px;object-fit:contain;}
+.nav-links{display:flex;gap:22px;align-items:center;font-size:14px;font-weight:500;}
+.nav-links a:hover{color:var(--blue);}
+.btn{padding:10px 18px;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer;border:none;font-family:inherit;}
+.btn-primary{background:var(--blue);color:#fff;}
+.btn-outline{background:#fff;border:1px solid var(--border);}
+.hero{padding:60px 0;text-align:center;background:linear-gradient(135deg,#EFF6FF,#DBEAFE);}
+.hero h1{font-size:44px;margin-bottom:16px;}
+.hero p{color:var(--gray);font-size:17px;max-width:600px;margin:0 auto;}
+.section{padding:60px 0;}
+.section h2{font-size:32px;margin-bottom:12px;text-align:center;}
+.section-sub{text-align:center;color:var(--gray);margin-bottom:48px;}
+.instructors-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;}
+.inst-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:28px;text-align:center;transition:all .2s;}
+.inst-card:hover{box-shadow:0 8px 24px rgba(0,0,0,0.08);transform:translateY(-4px);}
+.inst-avatar{width:90px;height:90px;border-radius:50%;background:linear-gradient(135deg,var(--blue),#3B82F6);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;color:#fff;font-family:'Lora',serif;font-size:32px;font-weight:700;}
+.inst-card h3{font-size:18px;margin-bottom:4px;}
+.inst-role{font-size:13px;color:var(--blue);font-weight:600;margin-bottom:12px;}
+.inst-desc{font-size:14px;color:var(--gray);}
+.footer{background:#0F172A;color:#94A3B8;padding:40px 0;text-align:center;font-size:13px;}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo">
+      <img id="logoImg" src="https://static.wixstatic.com/media/1580a1_49c5e261837d47559bffdca0f03228c4~mv2.png/v1/fill/w_117,h_87,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo_edited.png" alt="Punke" style="display:none;">
+      <span id="logoText">Punke</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">Inicio</a>
+      <a href="instructors.html">Instructores</a>
+      <a href="about.html">Nosotros</a>
+      <a href="help.html">Ayuda</a>
+      <a href="auth.html" class="btn btn-outline">Iniciar sesión</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <h1>Nuestros instructores</h1>
+    <p>Profesionales apasionados por enseñar y compartir su experiencia real con miles de estudiantes.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2>Conoce al equipo</h2>
+    <p class="section-sub">Expertos en sus áreas, comprometidos con tu aprendizaje.</p>
+    <div class="instructors-grid">
+      <div class="inst-card">
+        <div class="inst-avatar">MR</div>
+        <h3>María Rodríguez</h3>
+        <div class="inst-role">Desarrolladora Full-Stack</div>
+        <p class="inst-desc">10 años de experiencia en desarrollo web. Especialista en JavaScript y React.</p>
+      </div>
+      <div class="inst-card">
+        <div class="inst-avatar">JC</div>
+        <h3>Javier Castro</h3>
+        <div class="inst-role">Diseñador UX/UI</div>
+        <p class="inst-desc">Ha trabajado con startups y corporaciones diseñando experiencias memorables.</p>
+      </div>
+      <div class="inst-card">
+        <div class="inst-avatar">AM</div>
+        <h3>Ana Martínez</h3>
+        <div class="inst-role">Especialista en Marketing</div>
+        <p class="inst-desc">Consultora de marketing digital con clientes en 15 países.</p>
+      </div>
+      <div class="inst-card">
+        <div class="inst-avatar">LP</div>
+        <h3>Luis Pérez</h3>
+        <div class="inst-role">Data Scientist</div>
+        <p class="inst-desc">Experto en Python, machine learning y análisis de datos a gran escala.</p>
+      </div>
+      <div class="inst-card">
+        <div class="inst-avatar">SG</div>
+        <h3>Sofía García</h3>
+        <div class="inst-role">Fotógrafa Profesional</div>
+        <p class="inst-desc">Fotógrafa comercial y editorial con exposición internacional.</p>
+      </div>
+      <div class="inst-card">
+        <div class="inst-avatar">RT</div>
+        <h3>Roberto Torres</h3>
+        <div class="inst-role">Consultor de Negocios</div>
+        <p class="inst-desc">Asesor en estrategia para empresas Fortune 500.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">© 2025 Punke. Todos los derechos reservados.</div>
+</footer>
+
+<script>
+const CONFIG = { LOGO_URL: "https://static.wixstatic.com/media/1580a1_49c5e261837d47559bffdca0f03228c4~mv2.png/v1/fill/w_117,h_87,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo_edited.png" };
+if (CONFIG.LOGO_URL) {
+  const img = document.getElementById('logoImg');
+  img.src = CONFIG.LOGO_URL;
+  img.style.display = 'block';
+  document.getElementById('logoText').style.display = 'none';
+}
+</script>
+</body>
+</html>

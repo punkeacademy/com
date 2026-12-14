@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Punke - Panel Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2563EB;--blue-dark:#1E40AF;--gray:#6B7280;--bg:#F7F9FA;--border:#E5E7EB;--text:#111827;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;color:var(--text);background:var(--bg);}
+h1,h2,h3,.serif{font-family:'Lora',serif;}
+a{color:inherit;text-decoration:none;}
+.layout{display:grid;grid-template-columns:260px 1fr;min-height:100vh;}
+.sidebar{background:#fff;border-right:1px solid var(--border);padding:24px 20px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;}
+.logo{display:flex;align-items:center;gap:8px;font-family:'Lora',serif;font-size:22px;font-weight:700;color:var(--blue);margin-bottom:32px;padding:0 8px;}
+.logo img{height:36px;object-fit:contain;}
+.menu{list-style:none;flex:1;}
+.menu li button{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:8px;font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px;cursor:pointer;border:none;background:transparent;width:100%;text-align:left;font-family:inherit;}
+.menu li button:hover{background:var(--bg);}
+.menu li button.active{background:#EFF6FF;color:var(--blue);font-weight:600;}
+.menu svg{width:18px;height:18px;}
+.sidebar-footer{padding-top:16px;border-top:1px solid var(--border);font-size:13px;}
+.sidebar-footer .user-name{font-weight:600;margin-bottom:2px;}
+.sidebar-footer .user-email{color:var(--gray);font-size:12px;margin-bottom:12px;}
+.logout-btn{color:#DC2626;font-size:13px;font-weight:600;cursor:pointer;background:none;border:none;font-family:inherit;padding:0;}
+.main{padding:32px 40px;max-width:1200px;}
+.main h1{font-size:32px;margin-bottom:8px;}
+.subtitle{color:var(--gray);margin-bottom:32px;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+.card{background:#fff;border-radius:12px;padding:24px;border:1px solid var(--border);margin-bottom:20px;}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px;}
+.stat-card{background:#fff;border-radius:12px;padding:24px;border:1px solid var(--border);}
+.stat-card .label{font-size:13px;color:var(--gray);margin-bottom:8px;}
+.stat-card .value{font-family:'Lora',serif;font-size:32px;font-weight:700;color:var(--blue);}
+.form-group{margin-bottom:16px;}
+.form-group label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;}
+.form-group input,.form-group select{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px;}
+.btn{padding:9px 16px;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;border:none;font-family:inherit;}
+.btn-primary{background:var(--blue);color:#fff;}
+.btn-primary:hover{background:var(--blue-dark);}
+.btn-danger{background:#DC2626;color:#fff;}
+.btn-success{background:#10B981;color:#fff;}
+.btn-sm{padding:6px 12px;font-size:12px;}
+table{width:100%;border-collapse:collapse;font-size:14px;}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--border);}
+th{background:var(--bg);font-weight:600;font-size:13px;}
+.empty{text-align:center;padding:40px;color:var(--gray);}
+.badge{padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;}
+.badge-pending{background:#FEF3C7;color:#92400E;}
+.badge-approved{background:#D1FAE5;color:#065F46;}
+@media(max-width:900px){.layout{grid-template-columns:1fr;}.sidebar{position:static;height:auto;}.main{padding:20px;}}
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <aside class="sidebar">
+    <a href="index.html" class="logo">
+      <img id="logoImg" src="" alt="Punke" style="display:none;">
+      <span id="logoText">Punke</span>
+    </a>
+    <ul class="menu">
+      <li><button class="active" data-tab="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Dashboard
+      </button></li>
+      <li><button data-tab="payments">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Pagos
+      </button></li>
+      <li><button data-tab="certificates">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M8.5 13.5L7 22l5-3 5 3-1.5-8.5"/></svg>Constancias
+      </button></li>
+      <li><button data-tab="users">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Usuarios
+      </button></li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="user-name" id="userName">Admin</div>
+      <div class="user-email" id="userEmail">-</div>
+      <button class="logout-btn" onclick="logout()">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div id="tab-dashboard" class="tab-content active">
+      <h1>Dashboard</h1>
+      <p class="subtitle">Resumen general de la plataforma Punke.</p>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="label">Usuarios</div><div class="value" id="statUsers">-</div></div>
+        <div class="stat-card"><div class="label">Cursos</div><div class="value" id="statCourses">-</div></div>
+        <div class="stat-card"><div class="label">Inscripciones</div><div class="value" id="statEnrolls">-</div></div>
+        <div class="stat-card"><div class="label">Pagos pendientes</div><div class="value" id="statPending">-</div></div>
+      </div>
+    </div>
+
+    <div id="tab-payments" class="tab-content">
+      <h1>Pagos</h1>
+      <p class="subtitle">Aprueba pagos pendientes para dar acceso a los cursos.</p>
+      <div class="card">
+        <div id="paymentsList" class="empty">Cargando...</div>
+      </div>
+    </div>
+
+    <div id="tab-certificates" class="tab-content">
+      <h1>Enviar constancias</h1>
+      <p class="subtitle">Selecciona un estudiante aprobado para enviarle su certificado por email.</p>
+      <div class="card">
+        <div id="certList" class="empty">Cargando...</div>
+      </div>
+    </div>
+
+    <div id="tab-users" class="tab-content">
+      <h1>Usuarios</h1>
+      <p class="subtitle">Gestiona los usuarios de la plataforma.</p>
+      <div class="card">
+        <h3 style="margin-bottom:16px;">Crear usuario</h3>
+        <div class="form-group"><label>Nombre</label><input type="text" id="newUserName"></div>
+        <div class="form-group"><label>Email</label><input type="email" id="newUserEmail"></div>
+        <div class="form-group"><label>Rol</label>
+          <select id="newUserRole"><option value="estudiante">Estudiante</option><option value="tutor">Tutor</option><option value="admin">Administrador</option></select>
+        </div>
+        <button class="btn btn-primary" onclick="createUser()">Crear</button>
+      </div>
+      <div class="card">
+        <div id="usersList" class="empty">Cargando...</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const CONFIG = { LOGO_URL: "https://static.wixstatic.com/media/1580a1_49c5e261837d47559bffdca0f03228c4~mv2.png/v1/fill/w_117,h_87,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo_edited.png", API_URL: "https://script.google.com/macros/s/AKfycbwrHBAV0F_4VuYMIQU8G5Gk6j7-iGi_lMa_NyPDjvYvmK7cI0PmA-NqtS9HCTZP_dnEfw/exec" };
+if (CONFIG.LOGO_URL) {
+  const img = document.getElementById('logoImg');
+  img.src = CONFIG.LOGO_URL;
+  img.style.display = 'block';
+  document.getElementById('logoText').style.display = 'none';
+}
+
+const userStr = localStorage.getItem('punke_user');
+if (!userStr) location.href = 'auth.html';
+const user = JSON.parse(userStr || '{}');
+if (user.rol !== 'admin') location.href = 'index.html';
+
+document.getElementById('userName').textContent = user.nombre || 'Admin';
+document.getElementById('userEmail').textContent = user.email || '';
+
+document.querySelectorAll('.menu button[data-tab]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.menu button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    if (btn.dataset.tab === 'payments') loadPayments();
+    if (btn.dataset.tab === 'certificates') loadCertificates();
+    if (btn.dataset.tab === 'users') loadUsers();
+  });
+});
+
+function logout() {
+  localStorage.removeItem('punke_user');
+  localStorage.removeItem('punke_token');
+  location.href = 'index.html';
+}
+
+async function apiCall(action, data) {
+  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    return { ok:false, demo:true };
+  }
+  try {
+    const body = new URLSearchParams({ action, ...data });
+    const res = await fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' });
+    return await res.json();
+  } catch(e) { return { ok:false }; }
+}
+
+async function loadDashboard() {
+  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    document.getElementById('statUsers').textContent = '2';
+    document.getElementById('statCourses').textContent = '6';
+    document.getElementById('statEnrolls').textContent = '0';
+    document.getElementById('statPending').textContent = '0';
+    return;
+  }
+  const r = await apiCall('getStats', {});
+  if (r.ok) {
+    document.getElementById('statUsers').textContent = r.stats.usuarios;
+    document.getElementById('statCourses').textContent = r.stats.cursos;
+    document.getElementById('statEnrolls').textContent = r.stats.inscripciones;
+    document.getElementById('statPending').textContent = r.stats.pagosPendientes;
+  }
+}
+
+async function loadPayments() {
+  const cont = document.getElementById('paymentsList');
+  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    cont.className = 'empty';
+    cont.innerHTML = 'Sin pagos pendientes en modo demo.';
+    return;
+  }
+  const r = await apiCall('getPendingPayments', {});
+  if (!r.ok || !r.pagos || r.pagos.length === 0) {
+    cont.className = 'empty';
+    cont.innerHTML = 'No hay pagos pendientes.';
+    return;
+  }
+  cont.className = '';
+  cont.innerHTML = `<table><thead><tr><th>Estudiante</th><th>Curso</th><th>Monto</th><th>Fecha</th><th>Acción</th></tr></thead><tbody>
+    ${r.pagos.map(p => `<tr>
+      <td>${p.usuario.nombre || '-'}<br><small style="color:#6B7280;">${p.usuario.email || ''}</small></td>
+      <td>${p.curso.titulo || '-'}</td>
+      <td>$${p.monto}</td>
+      <td>${new Date(p.fecha).toLocaleDateString()}</td>
+      <td><button class="btn btn-success btn-sm" onclick="approvePayment('${p.id}')">Aprobar</button></td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+async function approvePayment(pagoId) {
+  const r = await apiCall('approvePayment', { pagoId, aprobadoPor: user.email });
+  if (r.ok) {
+    alert('Pago aprobado y correo enviado');
+    loadPayments();
+  } else {
+    alert(r.error || 'Error');
+  }
+}
+
+async function loadCertificates() {
+  const cont = document.getElementById('certList');
+  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    cont.className = 'empty';
+    cont.innerHTML = 'Sin datos en modo demo.';
+    return;
+  }
+  // Reutilizamos usuarios + inscripciones aprobadas
+  const rUsers = await apiCall('getUsers', {});
+  if (!rUsers.ok) { cont.innerHTML = 'Error cargando datos'; return; }
+  // Aproximación: mostramos usuarios estudiantes
+  const estudiantes = (rUsers.usuarios || []).filter(u => u.rol === 'estudiante');
+  if (estudiantes.length === 0) {
+    cont.className = 'empty';
+    cont.innerHTML = 'No hay estudiantes registrados.';
+    return;
+  }
+  cont.className = '';
+  cont.innerHTML = `<table><thead><tr><th>Estudiante</th><th>Email</th><th>Curso ID</th><th>Acción</th></tr></thead><tbody>
+    ${estudiantes.map(e => `<tr>
+      <td>${e.nombre}</td>
+      <td>${e.email}</td>
+      <td><input type="text" id="certcurso_${e.id}" placeholder="ID curso" style="padding:6px;border:1px solid #E5E7EB;border-radius:6px;width:100px;"></td>
+      <td><button class="btn btn-primary btn-sm" onclick="sendCert('${e.id}')">Enviar constancia</button></td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+async function sendCert(usuarioId) {
+  const cursoId = document.getElementById('certcurso_' + usuarioId).value.trim();
+  if (!cursoId) { alert('Ingresa el ID del curso'); return; }
+  const r = await apiCall('sendCertificate', { usuarioId, cursoId });
+  if (r.ok) alert('Constancia enviada');
+  else alert(r.error || 'Error');
+}
+
+async function loadUsers() {
+  const cont = document.getElementById('usersList');
+  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    cont.className = 'empty';
+    cont.innerHTML = 'Sin datos en modo demo.';
+    return;
+  }
+  const r = await apiCall('getUsers', {});
+  if (!r.ok) { cont.innerHTML = 'Error'; return; }
+  const usuarios = r.usuarios || [];
+  if (usuarios.length === 0) { cont.className='empty'; cont.innerHTML='Sin usuarios'; return; }
+  cont.className = '';
+  cont.innerHTML = `<table><thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Acción</th></tr></thead><tbody>
+    ${usuarios.map(u => `<tr>
+      <td>${u.nombre}</td>
+      <td>${u.email}</td>
+      <td><span class="badge badge-approved">${u.rol}</span></td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}')">Eliminar</button></td>
+    </tr>`).join('')}
+  </tbody></table>`;
+}
+
+async function createUser() {
+  const nombre = document.getElementById('newUserName').value.trim();
+  const email = document.getElementById('newUserEmail').value.trim();
+  const rol = document.getElementById('newUserRole').value;
+  if (!nombre || !email) { alert('Datos incompletos'); return; }
+  const r = await apiCall('createUser', { nombre, email, rol });
+  if (r.ok) {
+    document.getElementById('newUserName').value = '';
+    document.getElementById('newUserEmail').value = '';
+    loadUsers();
+  } else {
+    alert(r.error || 'Error');
+  }
+}
+
+async function deleteUser(id) {
+  if (!confirm('¿Eliminar usuario?')) return;
+  const r = await apiCall('deleteUser', { id });
+  if (r.ok) loadUsers();
+  else alert(r.error || 'Error');
+}
+
+loadDashboard();
+</script>
+</body>
+</html>

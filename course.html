@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Punke - Curso</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2563EB;--blue-dark:#1E40AF;--gray:#6B7280;--bg:#F7F9FA;--border:#E5E7EB;--text:#111827;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;color:var(--text);background:#fff;line-height:1.6;}
+h1,h2,h3,.serif{font-family:'Lora',serif;}
+a{color:inherit;text-decoration:none;}
+.container{max-width:1200px;margin:0 auto;padding:0 24px;}
+.header{background:#fff;border-bottom:1px solid var(--border);padding:14px 0;}
+.header-inner{display:flex;justify-content:space-between;align-items:center;}
+.logo{display:flex;align-items:center;gap:8px;font-family:'Lora',serif;font-size:22px;font-weight:700;color:var(--blue);}
+.logo img{height:36px;object-fit:contain;}
+.btn{padding:10px 18px;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer;border:none;font-family:inherit;}
+.btn-primary{background:var(--blue);color:#fff;}
+.btn-primary:hover{background:var(--blue-dark);}
+.btn-outline{background:#fff;border:1px solid var(--border);}
+
+.course-hero{background:linear-gradient(135deg,#0F172A,#1E40AF);color:#fff;padding:48px 0;}
+.course-hero-inner{display:grid;grid-template-columns:2fr 1fr;gap:40px;align-items:start;}
+.course-hero h1{font-size:38px;margin-bottom:16px;line-height:1.2;}
+.course-meta{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;opacity:.9;margin-bottom:16px;}
+.course-sidebar{background:#fff;border-radius:12px;padding:24px;color:var(--text);box-shadow:0 20px 40px rgba(0,0,0,0.2);}
+.price-big{font-family:'Lora',serif;font-size:36px;font-weight:700;color:var(--blue);margin-bottom:20px;}
+.price-big.free{color:#10B981;}
+.enroll-btn{width:100%;padding:14px;font-size:15px;margin-bottom:12px;}
+.course-body{padding:48px 0;}
+.course-main{display:grid;grid-template-columns:2fr 1fr;gap:40px;}
+.module-card{border:1px solid var(--border);border-radius:10px;margin-bottom:16px;overflow:hidden;}
+.module-head{padding:16px 20px;background:var(--bg);font-weight:600;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
+.module-body{padding:16px 20px;display:none;}
+.module-body.open{display:block;}
+.module-body ul{list-style:none;}
+.module-body li{padding:8px 0;font-size:14px;color:#374151;display:flex;align-items:center;gap:8px;}
+.module-body li svg{width:16px;height:16px;color:var(--blue);flex-shrink:0;}
+.info-card{background:var(--bg);border-radius:12px;padding:24px;margin-bottom:20px;}
+.info-card h3{margin-bottom:16px;font-size:18px;}
+.info-list{list-style:none;font-size:14px;}
+.info-list li{padding:8px 0;display:flex;align-items:center;gap:10px;color:#374151;border-bottom:1px solid var(--border);}
+.info-list li:last-child{border-bottom:none;}
+.info-list svg{width:18px;height:18px;color:var(--blue);}
+.stars{color:#F59E0B;display:inline-flex;gap:2px;}
+.alert{padding:14px;border-radius:8px;margin:16px 0;font-size:14px;}
+.alert-warning{background:#FEF3C7;color:#92400E;}
+.alert-success{background:#D1FAE5;color:#065F46;}
+.loading-box{padding:80px 20px;text-align:center;color:var(--gray);}
+.back-link{font-size:14px;color:var(--gray);margin-bottom:16px;display:inline-block;}
+@media(max-width:900px){.course-hero-inner,.course-main{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo">
+      <img id="logoImg" src="https://static.wixstatic.com/media/1580a1_49c5e261837d47559bffdca0f03228c4~mv2.png/v1/fill/w_117,h_87,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo_edited.png" alt="Punke" style="display:none;">
+      <span id="logoText">Punke</span>
+    </a>
+    <a href="index.html" class="btn btn-outline">← Volver</a>
+  </div>
+</header>
+
+<div id="loading" class="loading-box">Cargando curso...</div>
+<div id="courseContent" style="display:none;"></div>
+
+<script>
+const CONFIG = {
+  LOGO_URL: "https://static.wixstatic.com/media/1580a1_49c5e261837d47559bffdca0f03228c4~mv2.png/v1/fill/w_117,h_87,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo_edited.png",
+  API_URL: "https://script.google.com/macros/s/AKfycbwrHBAV0F_4VuYMIQU8G5Gk6j7-iGi_lMa_NyPDjvYvmK7cI0PmA-NqtS9HCTZP_dnEfw/exec"
+};
+
+if (CONFIG.LOGO_URL) {
+  const img = document.getElementById('logoImg');
+  img.src = CONFIG.LOGO_URL;
+  img.style.display = 'block';
+  document.getElementById('logoText').style.display = 'none';
+}
+
+/* === LECTURA ROBUSTA DEL ID (evita rebote) === */
+function getCursoId() {
+  const p = new URLSearchParams(location.search);
+  if (p.get('id')) return p.get('id');
+  const h = location.hash.replace('#', '');
+  if (h.includes('id=')) return h.split('id=')[1].split('&')[0];
+  return null;
+}
+const cursoId = getCursoId();
+if (!cursoId) {
+  document.getElementById('loading').innerHTML = '<div style="padding:20px;text-align:center;">Error: No se recibió el ID del curso. <a href="index.html" style="color:#2563EB;">Volver al inicio</a></div>';
+} else {
+  loadCourse();
+}
+
+function renderStars(rating) {
+  let r = parseFloat(rating) || 0;
+  let html = '';
+  for (let i = 0; i < 5; i++) {
+    const filled = i < Math.round(r);
+    html += `<svg width="16" height="16" viewBox="0 0 24 24" fill="${filled?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M12 2l2 7h7l-5.5 4 2 7L12 16l-5.5 4 2-7L3 9h7z"/></svg>`;
+  }
+  return html;
+}
+
+const DEMO_COURSES = [
+  { id:'c1', titulo:'Fundamentos de JavaScript', tutor:'Tutor Demo', precio:0, categoria:'Programación', nivel:'Principiante', rating:4.8, estudiantes:1240, descripcion:'Aprende JavaScript desde cero. Domina variables, funciones, objetos, DOM y crea tus primeros proyectos web funcionales.' },
+  { id:'c2', titulo:'Diseño UI/UX Profesional', tutor:'Tutor Demo', precio:49, categoria:'Diseño', nivel:'Intermedio', rating:4.9, estudiantes:890, descripcion:'Domina las técnicas de diseño de interfaces modernas, prototipado, investigación de usuarios y sistemas de diseño.' },
+  { id:'c3', titulo:'Marketing Digital', tutor:'Tutor Demo', precio:39, categoria:'Marketing', nivel:'Principiante', rating:4.7, estudiantes:2100, descripcion:'Aprende estrategias de marketing en redes sociales, SEO, SEM y email marketing.' },
+  { id:'c4', titulo:'Python para Data Science', tutor:'Tutor Demo', precio:59, categoria:'Programación', nivel:'Avanzado', rating:4.9, estudiantes:1560, descripcion:'Análisis de datos con Python: pandas, numpy, matplotlib y machine learning básico.' },
+  { id:'c5', titulo:'Fotografía Profesional', tutor:'Tutor Demo', precio:29, categoria:'Arte', nivel:'Principiante', rating:4.6, estudiantes:670, descripcion:'Domina tu cámara, composición, iluminación y edición fotográfica.' },
+  { id:'c6', titulo:'Excel Avanzado', tutor:'Tutor Demo', precio:0, categoria:'Ofimática', nivel:'Intermedio', rating:4.5, estudiantes:3400, descripcion:'Fórmulas avanzadas, tablas dinámicas, macros y análisis de datos.' }
+];
+
+async function loadCourse() {
+  let curso = null;
+  if (!CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    try {
+      const res = await fetch(CONFIG.API_URL + '?action=getCourse&id=' + encodeURIComponent(cursoId), { redirect:'follow' });
+      const data = await res.json();
+      if (data.ok) curso = data.curso;
+    } catch(e) {}
+  }
+  if (!curso) curso = DEMO_COURSES.find(c => c.id === cursoId);
+
+  if (!curso) {
+    document.getElementById('loading').innerHTML = '<div style="padding:20px;text-align:center;">Curso no encontrado. <a href="index.html" style="color:#2563EB;">Volver al inicio</a></div>';
+    return;
+  }
+
+  renderCourse(curso);
+}
+
+function renderCourse(c) {
+  document.getElementById('loading').style.display = 'none';
+  const cont = document.getElementById('courseContent');
+  cont.style.display = 'block';
+
+  const precio = Number(c.precio) || 0;
+  const priceHtml = precio > 0 ? `<div class="price-big">$${precio}</div>` : `<div class="price-big free">Gratis</div>`;
+
+  const modulos = [
+    { n:'Módulo 1: Introducción', items:['Bienvenida al curso','Configuración del entorno','Conceptos básicos','Primer proyecto'] },
+    { n:'Módulo 2: Fundamentos', items:['Variables y tipos','Estructuras de control','Funciones','Ejercicios prácticos'] },
+    { n:'Módulo 3: Intermedio', items:['Objetos y clases','Manejo de errores','APIs','Proyecto integrador'] },
+    { n:'Módulo 4: Proyecto Final', items:['Diseño de la aplicación','Implementación','Testing','Entrega final'] }
+  ];
+
+  cont.innerHTML = `
+    <section class="course-hero">
+      <div class="container">
+        <a href="index.html" class="back-link" style="color:#cbd5e1;">← Catálogo</a>
+        <div class="course-hero-inner">
+          <div>
+            <div style="font-size:12px;text-transform:uppercase;letter-spacing:2px;opacity:.8;margin-bottom:8px;">${c.categoria || 'General'} • ${c.nivel || 'Todos los niveles'}</div>
+            <h1>${c.titulo}</h1>
+            <p style="font-size:16px;opacity:.9;margin-bottom:16px;">${c.descripcion || ''}</p>
+            <div class="course-meta">
+              <span>Instructor: <strong>${c.tutor}</strong></span>
+              <span class="stars">${renderStars(c.rating)} <strong style="color:#fff;margin-left:6px;">${c.rating || '0.0'}</strong></span>
+              <span>${c.estudiantes || 0} estudiantes</span>
+            </div>
+          </div>
+          <div class="course-sidebar">
+            ${priceHtml}
+            <button class="btn btn-primary enroll-btn" id="ctaBtn" onclick="handleCTA()">Inscribirme ahora</button>
+            <p style="font-size:13px;color:#6B7280;text-align:center;">Acceso de por vida • Certificado incluido</p>
+            <div id="enrollMsg" style="margin-top:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="course-body container">
+      <div class="course-main">
+        <div>
+          <h2 style="margin-bottom:20px;">Contenido del curso</h2>
+          <p style="color:#6B7280;margin-bottom:24px;">4 módulos • Evaluación final • Certificado al aprobar</p>
+          ${modulos.map((m, i) => `
+            <div class="module-card">
+              <div class="module-head" onclick="this.nextElementSibling.classList.toggle('open')">
+                <span>${m.n}</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+              </div>
+              <div class="module-body ${i===0?'open':''}">
+                <ul>
+                  ${m.items.map(it => `<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>${it}</li>`).join('')}
+                </ul>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <aside>
+          <div class="info-card">
+            <h3>Este curso incluye</h3>
+            <ul class="info-list">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21"/></svg> 24 horas de video</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Material descargable</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Acceso de por vida</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Certificado al aprobar</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> Foro de la comunidad</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+  `;
+}
+
+async function enroll() {
+  const userStr = localStorage.getItem('punke_user');
+  if (!userStr) {
+    location.href = 'auth.html';
+    return;
+  }
+  const user = JSON.parse(userStr);
+  const msgBox = document.getElementById('enrollMsg');
+
+  let result;
+    if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    result = { ok:true, mensaje:'Inscripción registrada (modo demo)', estado:'activa' };
+}
+   else {
+    try {
+      const body = new URLSearchParams({ action:'enroll', usuarioId: user.id, cursoId });
+      const res = await fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' });
+      result = await res.json();
+    } catch(e) { result = { ok:false, error:e.toString() }; }
+  }
+
+  if (result.ok) {
+    if (result.estado === 'pendiente') {
+      msgBox.innerHTML = '<div class="alert alert-warning">Pago pendiente. Un administrador aprobará tu acceso pronto.</div>';
+    } else {
+      msgBox.innerHTML = `<div class="alert alert-success">
+  ¡Inscripción exitosa! 
+  <a href="learn.html?id=${cursoId}" style="color:#065F46;text-decoration:underline;font-weight:600;">Comenzar curso ahora →</a>
+  <br><a href="student.html" style="color:#065F46;text-decoration:underline;font-size:12px;">o ir a mis cursos</a>
+</div>`;
+    }
+  } else {
+    msgBox.innerHTML = `<div class="alert alert-warning">${result.error || 'Error al inscribirse'}</div>`;
+  }
+}
+
+
+/* Detecta si el usuario ya está inscrito y muestra el CTA correcto */
+function isEnrolled() {
+  const u = localStorage.getItem('punke_user');
+  if (!u) return false;
+  const user = JSON.parse(u);
+  const enr = JSON.parse(localStorage.getItem('punke_insc_' + user.id) || '[]');
+  return enr.some(x => x.cursoId === cursoId);
+}
+
+function handleCTA() {
+  if (isEnrolled()) {
+    location.href = 'learn.html?id=' + cursoId;
+  } else {
+    enroll();
+  }
+}
+
+/* Actualiza el botón al cargar la página */
+setTimeout(() => {
+  if (isEnrolled()) {
+    const btn = document.getElementById('ctaBtn');
+    if (btn) btn.textContent = 'Continuar curso';
+  }
+}, 500);
+
+
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Punke - Página no encontrada</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2563EB;--gray:#6B7280;--bg:#F7F9FA;--border:#E5E7EB;--text:#111827;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;color:var(--text);background:var(--bg);min-height:100vh;display:flex;flex-direction:column;}
+h1,h2,h3,.serif{font-family:'Lora',serif;}
+a{color:inherit;text-decoration:none;}
+.container{max-width:1200px;margin:0 auto;padding:0 24px;}
+.header{background:#fff;border-bottom:1px solid var(--border);padding:16px 0;}
+.logo{display:flex;align-items:center;gap:8px;font-family:'Lora',serif;font-size:22px;font-weight:700;color:var(--blue);}
+.logo img{height:36px;object-fit:contain;}
+.main{flex:1;display:flex;align-items:center;justify-content:center;padding:60px 24px;}
+.err-box{text-align:center;max-width:560px;}
+.err-code{font-family:'Lora',serif;font-size:140px;line-height:1;color:var(--blue);font-weight:700;margin-bottom:16px;letter-spacing:-8px;}
+.err-box h1{font-size:32px;margin-bottom:16px;}
+.err-box p{color:var(--gray);margin-bottom:32px;font-size:16px;}
+.btn{padding:12px 26px;border-radius:8px;font-weight:600;font-size:15px;cursor:pointer;border:none;font-family:inherit;display:inline-block;}
+.btn-primary{background:var(--blue);color:#fff;}
+.btn-primary:hover{background:#1E40AF;}
+.err-icon{width:100px;height:100px;margin:0 auto 24px;color:var(--blue);opacity:.25;}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="container">
+    <a href="index.html" class="logo">
+      <img id="logoImg" src="https://static.wixstatic.com/media/1580a1_49c5e261837d47559bffdca0f03228c4~mv2.png/v1/fill/w_117,h_87,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo_edited.png" alt="Punke" style="display:none;">
+      <span id="logoText">Punke</span>
+    </a>
+  </div>
+</header>
+
+<div class="main">
+  <div class="err-box">
+    <svg class="err-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <circle cx="11" cy="11" r="8"/>
+      <path d="M21 21l-4.3-4.3"/>
+      <path d="M11 7v4M11 15h.01"/>
+    </svg>
+    <div class="err-code">404</div>
+    <h1>Página no encontrada</h1>
+    <p>Lo sentimos, la página que buscas no existe o fue movida. Verifica la URL o vuelve al inicio.</p>
+    <a href="index.html" class="btn btn-primary">Volver al inicio</a>
+  </div>
+</div>
+
+<script>
+const CONFIG = { LOGO_URL: "https://static.wixstatic.com/media/1580a1_49c5e261837d47559bffdca0f03228c4~mv2.png/v1/fill/w_117,h_87,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo_edited.png" };
+if (CONFIG.LOGO_URL) {
+  const img = document.getElementById('logoImg');
+  img.src = CONFIG.LOGO_URL;
+  img.style.display = 'block';
+  document.getElementById('logoText').style.display = 'none';
+}
+</script>
+</body>
+</html>

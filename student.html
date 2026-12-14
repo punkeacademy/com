@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Punke - Panel Estudiante</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2563EB;--blue-dark:#1E40AF;--gray:#6B7280;--bg:#F7F9FA;--border:#E5E7EB;--text:#111827;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;color:var(--text);background:var(--bg);min-height:100vh;}
+h1,h2,h3,.serif{font-family:'Lora',serif;}
+a{color:inherit;text-decoration:none;}
+.layout{display:grid;grid-template-columns:260px 1fr;min-height:100vh;}
+.sidebar{background:#fff;border-right:1px solid var(--border);padding:24px 20px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;}
+.logo{display:flex;align-items:center;gap:8px;font-family:'Lora',serif;font-size:22px;font-weight:700;color:var(--blue);margin-bottom:32px;padding:0 8px;}
+.logo img{height:36px;object-fit:contain;}
+.menu{list-style:none;flex:1;}
+.menu li a,.menu li button{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:8px;font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px;cursor:pointer;border:none;background:transparent;width:100%;text-align:left;font-family:inherit;}
+.menu li a:hover,.menu li button:hover{background:var(--bg);}
+.menu li a.active,.menu li button.active{background:#EFF6FF;color:var(--blue);font-weight:600;}
+.menu svg{width:18px;height:18px;}
+.sidebar-footer{padding-top:16px;border-top:1px solid var(--border);font-size:13px;}
+.sidebar-footer .user-name{font-weight:600;margin-bottom:2px;}
+.sidebar-footer .user-email{color:var(--gray);font-size:12px;margin-bottom:12px;}
+.logout-btn{color:#DC2626;font-size:13px;font-weight:600;cursor:pointer;background:none;border:none;font-family:inherit;padding:0;}
+.main{padding:32px 40px;max-width:1200px;}
+.main h1{font-size:32px;margin-bottom:8px;}
+.subtitle{color:var(--gray);margin-bottom:32px;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+.card{background:#fff;border-radius:12px;padding:24px;border:1px solid var(--border);margin-bottom:20px;}
+.course-row{display:flex;gap:20px;align-items:center;padding:16px 0;border-bottom:1px solid var(--border);}
+.course-row:last-child{border-bottom:none;}
+.course-thumb-sm{width:100px;height:70px;border-radius:8px;background:linear-gradient(135deg,var(--blue),#3B82F6);flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;}
+.course-thumb-sm svg{width:32px;height:32px;}
+.course-info{flex:1;}
+.course-info h4{font-size:16px;margin-bottom:4px;}
+.course-info p{font-size:13px;color:var(--gray);margin-bottom:8px;}
+.progress{background:#E5E7EB;border-radius:999px;height:8px;overflow:hidden;}
+.progress-bar{background:var(--blue);height:100%;transition:width .3s;}
+.progress-label{font-size:12px;color:var(--gray);margin-top:4px;}
+.btn{padding:9px 16px;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;border:none;font-family:inherit;}
+.btn-primary{background:var(--blue);color:#fff;}
+.btn-primary:hover{background:var(--blue-dark);}
+.btn-outline{background:#fff;border:1px solid var(--border);}
+.empty{text-align:center;padding:60px 20px;color:var(--gray);}
+.rating-stars{display:flex;gap:4px;font-size:28px;color:#E5E7EB;cursor:pointer;}
+.rating-stars span.active{color:#F59E0B;}
+.quiz-q{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border);}
+.quiz-q h4{margin-bottom:12px;font-size:15px;}
+.quiz-opt{display:block;padding:10px 14px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;cursor:pointer;font-size:14px;}
+.quiz-opt:hover{border-color:var(--blue);}
+.quiz-opt input{margin-right:8px;}
+.cert-box{background:#F0FDF4;border:1px solid #86EFAC;border-radius:12px;padding:20px;margin-top:16px;color:#065F46;}
+.forum-msg{padding:14px 0;border-bottom:1px solid var(--border);}
+.forum-msg:last-child{border-bottom:none;}
+.forum-author{font-weight:600;font-size:13px;color:var(--blue);margin-bottom:2px;}
+.forum-date{font-size:11px;color:var(--gray);margin-left:8px;}
+.forum-text{font-size:14px;margin-top:4px;}
+.forum-input{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px;resize:vertical;min-height:80px;margin-bottom:8px;}
+@media(max-width:900px){.layout{grid-template-columns:1fr;}.sidebar{position:static;height:auto;}.main{padding:20px;}}
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <aside class="sidebar">
+    <a href="index.html" class="logo">
+      <img id="logoImg" src="https://static.wixstatic.com/media/1580a1_49c5e261837d47559bffdca0f03228c4~mv2.png/v1/fill/w_117,h_87,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo_edited.png" alt="Punke" style="display:none;">
+      <span id="logoText">Punke</span>
+    </a>
+    <ul class="menu">
+      <li><button class="active" data-tab="courses">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h6l4 4h10v12H2z"/></svg>Mis cursos
+      </button></li>
+      <li><button data-tab="forum">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Foro
+      </button></li>
+      <li><button data-tab="certificates">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M8.5 13.5L7 22l5-3 5 3-1.5-8.5"/></svg>Constancias
+      </button></li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="user-name" id="userName">Estudiante</div>
+      <div class="user-email" id="userEmail">-</div>
+      <button class="logout-btn" onclick="logout()">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div id="tab-courses" class="tab-content active">
+      <h1>Mis cursos</h1>
+      <p class="subtitle">Continúa tu aprendizaje donde lo dejaste.</p>
+      <div id="myCoursesContainer">
+        <div class="empty">Cargando...</div>
+      </div>
+    </div>
+
+    <div id="tab-forum" class="tab-content">
+      <h1>Foro del curso</h1>
+      <p class="subtitle">Comparte tus dudas y conocimientos con otros estudiantes.</p>
+      <div class="card">
+        <select id="forumCourseSelect" style="padding:10px;border:1px solid #E5E7EB;border-radius:8px;font-family:inherit;margin-bottom:16px;width:100%;"></select>
+        <div id="forumMessages"></div>
+        <textarea id="forumInput" class="forum-input" placeholder="Escribe tu mensaje..."></textarea>
+        <button class="btn btn-primary" onclick="postMessage()">Publicar mensaje</button>
+      </div>
+    </div>
+
+    <div id="tab-certificates" class="tab-content">
+      <h1>Mis constancias</h1>
+      <p class="subtitle">Aquí encontrarás los certificados de tus cursos aprobados.</p>
+      <div id="certificatesContainer"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+const CONFIG = { LOGO_URL: "https://static.wixstatic.com/media/1580a1_49c5e261837d47559bffdca0f03228c4~mv2.png/v1/fill/w_117,h_87,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo_edited.png", API_URL: "https://script.google.com/macros/s/AKfycbwrHBAV0F_4VuYMIQU8G5Gk6j7-iGi_lMa_NyPDjvYvmK7cI0PmA-NqtS9HCTZP_dnEfw/exec" };
+if (CONFIG.LOGO_URL) {
+  const img = document.getElementById('logoImg');
+  img.src = CONFIG.LOGO_URL;
+  img.style.display = 'block';
+  document.getElementById('logoText').style.display = 'none';
+}
+
+const userStr = localStorage.getItem('punke_user');
+if (!userStr) { location.href = 'auth.html'; }
+const user = JSON.parse(userStr || '{}');
+document.getElementById('userName').textContent = user.nombre || 'Estudiante';
+document.getElementById('userEmail').textContent = user.email || '';
+
+if (user.rol === 'admin') location.href = 'admin.html';
+if (user.rol === 'tutor') location.href = 'tutor.html';
+
+document.querySelectorAll('.menu button[data-tab]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.menu button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+function logout() {
+  localStorage.removeItem('punke_user');
+  localStorage.removeItem('punke_token');
+  location.href = 'index.html';
+}
+
+const DEMO_COURSES = {
+  c1: { id:'c1', titulo:'Fundamentos de JavaScript', tutor:'Tutor Demo', precio:0, categoria:'Programación' },
+  c2: { id:'c2', titulo:'Diseño UI/UX Profesional', tutor:'Tutor Demo', precio:49, categoria:'Diseño' },
+  c3: { id:'c3', titulo:'Marketing Digital', tutor:'Tutor Demo', precio:39, categoria:'Marketing' },
+  c4: { id:'c4', titulo:'Python para Data Science', tutor:'Tutor Demo', precio:59, categoria:'Programación' },
+  c5: { id:'c5', titulo:'Fotografía Profesional', tutor:'Tutor Demo', precio:29, categoria:'Arte' },
+  c6: { id:'c6', titulo:'Excel Avanzado', tutor:'Tutor Demo', precio:0, categoria:'Ofimática' }
+};
+
+let myCourses = [];
+let pendingPayments = [];
+
+async function apiCall(action, data) {
+  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    // Modo demo
+    const enr = JSON.parse(localStorage.getItem('punke_insc_' + user.id) || '[]');
+    if (action === 'getMyCourses') {
+      const cursos = enr.map(e => ({ ...e, curso: DEMO_COURSES[e.cursoId] || {} }));
+      return { ok:true, cursos, pendientes: [] };
+    }
+    return { ok:false };
+  }
+  try {
+    const body = new URLSearchParams({ action, ...data });
+    const res = await fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' });
+    return await res.json();
+  } catch(e) { return { ok:false, error:e.toString() }; }
+}
+
+async function loadMyCourses() {
+  let result = await apiCall('getMyCourses', { usuarioId: user.id });
+  if (!result.ok) {
+    // fallback demo
+    const enr = JSON.parse(localStorage.getItem('punke_insc_' + user.id) || '[]');
+    result = { ok:true, cursos: enr.map(e => ({ ...e, curso: DEMO_COURSES[e.cursoId] || {} })), pendientes: [] };
+  }
+  myCourses = result.cursos || [];
+  pendingPayments = result.pendientes || [];
+  renderMyCourses();
+  renderForumCourseSelect();
+  renderCertificates();
+}
+
+function renderMyCourses() {
+  const cont = document.getElementById('myCoursesContainer');
+  if (myCourses.length === 0) {
+    cont.innerHTML = `<div class="card"><div class="empty">Aún no estás inscrito en ningún curso.<br><br><a href="index.html#cursos" class="btn btn-primary" style="display:inline-block;">Explorar cursos</a></div></div>`;
+    return;
+  }
+  cont.innerHTML = `<div class="card">${myCourses.map(c => {
+    const prog = Number(c.progreso) || 0;
+    return `
+      <div class="course-row">
+        <div class="course-thumb-sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h6l4 4h10v12H2z"/></svg></div>
+        <div class="course-info">
+          <h4>${c.curso.titulo || 'Curso'}</h4>
+          <p>${c.curso.tutor || 'Instructor'} • ${c.curso.categoria || ''}</p>
+          <div class="progress"><div class="progress-bar" style="width:${prog}%"></div></div>
+          <div class="progress-label">${prog}% completado</div>
+        </div>
+        <button class="btn btn-primary" onclick="openCourse('${c.cursoId}')">Continuar</button>
+      </div>
+    `;
+  }).join('')}</div>`;
+}
+
+function openCourse(id) {
+  location.href = 'learn.html?id=' + id;
+}
+
+function renderForumCourseSelect() {
+  const sel = document.getElementById('forumCourseSelect');
+  sel.innerHTML = myCourses.map(c => `<option value="${c.cursoId}">${c.curso.titulo || c.cursoId}</option>`).join('') || '<option value="">Sin cursos</option>';
+  sel.addEventListener('change', loadForum);
+  loadForum();
+}
+
+async function loadForum() {
+  const cursoId = document.getElementById('forumCourseSelect').value;
+  if (!cursoId) return;
+  const cont = document.getElementById('forumMessages');
+  let msgs = [];
+  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    msgs = JSON.parse(localStorage.getItem('punke_forum_' + cursoId) || '[]');
+  } else {
+    const r = await apiCall('getForum', { cursoId });
+    if (r.ok) msgs = r.mensajes || [];
+  }
+  if (msgs.length === 0) {
+    cont.innerHTML = '<p style="color:#6B7280;font-size:14px;padding:12px 0;">Sé el primero en escribir.</p>';
+    return;
+  }
+  cont.innerHTML = msgs.map(m => `
+    <div class="forum-msg">
+      <div><span class="forum-author">${m.usuario}</span><span class="forum-date">${new Date(m.fecha).toLocaleDateString()}</span></div>
+      <div class="forum-text">${m.mensaje}</div>
+    </div>
+  `).join('');
+}
+
+async function postMessage() {
+  const cursoId = document.getElementById('forumCourseSelect').value;
+  const input = document.getElementById('forumInput');
+  const mensaje = input.value.trim();
+  if (!cursoId || !mensaje) return;
+
+  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    const msgs = JSON.parse(localStorage.getItem('punke_forum_' + cursoId) || '[]');
+    msgs.push({ usuario: user.nombre, mensaje, fecha: new Date().toISOString() });
+    localStorage.setItem('punke_forum_' + cursoId, JSON.stringify(msgs));
+  } else {
+    await apiCall('postForum', { cursoId, usuarioId: user.id, usuario: user.nombre, mensaje });
+  }
+  input.value = '';
+  loadForum();
+}
+
+function renderCertificates() {
+  const cont = document.getElementById('certificatesContainer');
+  const approved = myCourses.filter(c => c.aprobado === 'si' || (Number(c.evaluacion) >= 80));
+  if (approved.length === 0) {
+    cont.innerHTML = '<div class="card"><div class="empty">Aún no tienes constancias. Aprueba la evaluación final de un curso para obtenerla.</div></div>';
+    return;
+  }
+  cont.innerHTML = approved.map(c => `
+    <div class="card">
+      <h4 style="margin-bottom:8px;">${c.curso.titulo}</h4>
+      <p style="font-size:13px;color:#6B7280;margin-bottom:12px;">Nota: ${c.evaluacion}/100</p>
+      <div class="cert-box">
+        <strong>Constancia disponible</strong>
+        <p style="font-size:13px;margin-top:6px;">Será enviada a tu correo ${user.email} por el administrador.</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+loadMyCourses();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+

@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Punke - Aprendiendo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2563EB;--blue-dark:#1E40AF;--gray:#6B7280;--bg:#F7F9FA;--border:#E5E7EB;--text:#111827;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;color:var(--text);background:var(--bg);line-height:1.6;}
+h1,h2,h3,.serif{font-family:'Lora',serif;}
+a{color:inherit;text-decoration:none;}
+.header{background:#fff;border-bottom:1px solid var(--border);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;}
+.logo{display:flex;align-items:center;gap:8px;font-family:'Lora',serif;font-size:20px;font-weight:700;color:var(--blue);}
+.logo img{height:32px;object-fit:contain;}
+.header-info{display:flex;align-items:center;gap:16px;font-size:14px;}
+.header-info .course-name{font-weight:600;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.btn{padding:8px 16px;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;border:none;font-family:inherit;transition:all .15s;}
+.btn-primary{background:var(--blue);color:#fff;}
+.btn-primary:hover{background:var(--blue-dark);}
+.btn-outline{background:#fff;border:1px solid var(--border);color:var(--text);}
+.btn-outline:hover{background:var(--bg);}
+.btn:disabled{opacity:.55;cursor:not-allowed;}
+
+.layout{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 60px);}
+
+.lesson-sidebar{background:#fff;border-right:1px solid var(--border);height:calc(100vh - 60px);overflow-y:auto;position:sticky;top:60px;}
+.progress-top{padding:20px;border-bottom:1px solid var(--border);}
+.progress-top .label{font-size:12px;color:var(--gray);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+.progress{background:#E5E7EB;border-radius:999px;height:8px;overflow:hidden;}
+.progress-bar{background:var(--blue);height:100%;transition:width .3s;}
+.progress-text{font-size:12px;color:var(--blue);font-weight:600;margin-top:6px;}
+.modules-menu{list-style:none;}
+.module-item .module-head{padding:14px 20px;font-weight:600;font-size:13px;background:var(--bg);border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.5px;color:#374151;}
+.lessons-list{list-style:none;background:#fff;}
+.lesson-item{padding:11px 20px 11px 44px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:10px;border-bottom:1px solid #F3F4F6;color:#374151;position:relative;}
+.lesson-item:hover{background:var(--bg);}
+.lesson-item.active{background:#EFF6FF;color:var(--blue);font-weight:600;}
+.lesson-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue);}
+.lesson-item.completed{color:#10B981;}
+.lesson-item svg{width:14px;height:14px;flex-shrink:0;}
+.lesson-item .check{color:#10B981;}
+.eval-item{padding:15px 20px;font-weight:600;font-size:13px;color:#92400E;background:#FEF3C7;border-top:2px solid var(--border);cursor:pointer;display:flex;align-items:center;gap:10px;}
+.eval-item.locked{color:#9CA3AF;background:#F9FAFB;cursor:not-allowed;}
+.eval-item.passed{color:#065F46;background:#D1FAE5;}
+.eval-item svg{width:16px;height:16px;flex-shrink:0;}
+
+.lesson-main{padding:40px;max-width:900px;}
+.lesson-main h1{font-size:32px;margin-bottom:12px;}
+.lesson-main h2{font-size:24px;margin-bottom:16px;}
+.lesson-main h3{font-size:18px;margin-top:24px;margin-bottom:12px;}
+.lesson-main p{color:#374151;margin-bottom:14px;font-size:15px;}
+.lesson-main ul,.lesson-main ol{padding-left:24px;margin-bottom:16px;color:#374151;font-size:15px;}
+.lesson-main li{margin-bottom:6px;}
+.lesson-breadcrumb{font-size:11px;color:var(--gray);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:8px;}
+.video-placeholder{background:linear-gradient(135deg,#0F172A,#1E40AF);border-radius:12px;height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;margin-bottom:28px;box-shadow:0 10px 30px rgba(37,99,235,.2);}
+.video-placeholder svg{width:72px;height:72px;margin-bottom:12px;opacity:.9;}
+.video-placeholder p{font-size:14px;opacity:.8;color:#fff;}
+.lesson-actions{display:flex;justify-content:space-between;align-items:center;margin-top:32px;padding-top:24px;border-top:1px solid var(--border);gap:12px;flex-wrap:wrap;}
+
+.eval-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:32px;}
+.eval-q{margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--border);}
+.eval-q:last-child{border-bottom:none;padding-bottom:0;margin-bottom:0;}
+.eval-q h4{font-size:15px;margin-bottom:14px;color:#111827;}
+.eval-opt{display:block;padding:12px 16px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;cursor:pointer;font-size:14px;transition:all .15s;}
+.eval-opt:hover{border-color:var(--blue);background:#F8FAFF;}
+.eval-opt input{margin-right:10px;}
+.eval-opt.selected{border-color:var(--blue);background:#EFF6FF;font-weight:500;}
+
+.result-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:40px;text-align:center;}
+.result-icon{width:80px;height:80px;margin:0 auto 20px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.result-icon.success{background:#D1FAE5;color:#065F46;}
+.result-icon.fail{background:#FEE2E2;color:#991B1B;}
+.result-icon svg{width:44px;height:44px;}
+.result-card h2{font-size:28px;margin-bottom:8px;}
+.result-card .score{font-family:'Lora',serif;font-size:56px;font-weight:700;color:var(--blue);margin:16px 0;}
+.result-card p{color:var(--gray);margin-bottom:24px;}
+.rating-widget{background:#F8FAFC;border:1px solid var(--border);border-radius:10px;padding:20px;margin:24px 0;}
+.rating-widget p{margin-bottom:12px;font-size:14px;color:#374151;}
+.rating-stars{display:flex;justify-content:center;gap:6px;}
+.rating-stars svg{width:36px;height:36px;color:#E5E7EB;cursor:pointer;transition:all .15s;}
+.rating-stars svg.active{color:#F59E0B;transform:scale(1.08);}
+
+.loading-box{padding:80px 20px;text-align:center;color:var(--gray);}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr;}
+  .lesson-sidebar{position:static;height:auto;max-height:400px;}
+  .lesson-main{padding:24px 20px;}
+  .video-placeholder{height:220px;}
+  .header-info .course-name{max-width:160px;}
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <a href="index.html" class="logo">
+    <img id="logoImg" src="https://static.wixstatic.com/media/1580a1_49c5e261837d47559bffdca0f03228c4~mv2.png/v1/fill/w_117,h_87,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo_edited.png" alt="Punke" style="display:none;">
+    <span id="logoText">Punke</span>
+  </a>
+  <div class="header-info">
+    <span class="course-name" id="headerCourseName">Curso</span>
+    <a href="student.html" class="btn btn-outline">Mis cursos</a>
+  </div>
+</header>
+
+<div id="loading" class="loading-box">Cargando curso...</div>
+<div id="app" class="layout" style="display:none;">
+  <aside class="lesson-sidebar">
+    <div class="progress-top">
+      <div class="label">Tu progreso</div>
+      <div class="progress"><div class="progress-bar" id="globalProgress" style="width:0%"></div></div>
+      <div class="progress-text" id="progressText">0% completado</div>
+    </div>
+    <ul class="modules-menu" id="modulesMenu"></ul>
+  </aside>
+  <main class="lesson-main" id="lessonMain"></main>
+</div>
+
+<script>
+const CONFIG = {
+  LOGO_URL: "",
+  API_URL: "https://script.google.com/macros/s/AKfycbwrHBAV0F_4VuYMIQU8G5Gk6j7-iGi_lMa_NyPDjvYvmK7cI0PmA-NqtS9HCTZP_dnEfw/exec"
+};
+if (CONFIG.LOGO_URL) {
+  const img = document.getElementById('logoImg');
+  img.src = CONFIG.LOGO_URL;
+  img.style.display = 'block';
+  document.getElementById('logoText').style.display = 'none';
+}
+
+function getCursoId() {
+  const p = new URLSearchParams(location.search);
+  if (p.get('id')) return p.get('id');
+  const h = location.hash.replace('#', '');
+  if (h.includes('id=')) return h.split('id=')[1].split('&')[0];
+  return null;
+}
+const cursoId = getCursoId();
+
+if (!cursoId) {
+  document.getElementById('loading').innerHTML = '<div style="padding:20px;text-align:center;">Error: No se recibió el ID del curso. <a href="index.html" style="color:#2563EB;">Volver al inicio</a></div>';
+  throw new Error('No course id');
+}
+
+const userStr = localStorage.getItem('punke_user');
+if (!userStr) {
+  location.href = 'auth.html';
+  throw new Error('No user');
+}
+const user = JSON.parse(userStr);
+
+const DEMO_COURSES = {
+  c1: { id:'c1', titulo:'Fundamentos de JavaScript' },
+  c2: { id:'c2', titulo:'Diseño UI/UX Profesional' },
+  c3: { id:'c3', titulo:'Marketing Digital' },
+  c4: { id:'c4', titulo:'Python para Data Science' },
+  c5: { id:'c5', titulo:'Fotografía Profesional' },
+  c6: { id:'c6', titulo:'Excel Avanzado' }
+};
+
+/* ==== Estructura fija: 4 módulos × 4 lecciones ==== */
+function buildContent(title, intro, objectives) {
+  return `
+    <div class="lesson-breadcrumb">Lección</div>
+    <h1>${title}</h1>
+    <div class="video-placeholder">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      <p>Video de la lección (demo)</p>
+    </div>
+    <p>${intro}</p>
+    <h3>En esta lección</h3>
+    <ul>${objectives.map(o => `<li>${o}</li>`).join('')}</ul>
+    <p>Recuerda tomar notas y practicar los conceptos. Puedes pausar, repetir y volver a esta lección tantas veces como necesites.</p>
+    <h3>Recursos adicionales</h3>
+    <ul>
+      <li>Documentación oficial del tema</li>
+      <li>Ejemplos de código descargables</li>
+      <li>Ejercicio práctico complementario</li>
+    </ul>
+  `;
+}
+
+function buildModules() {
+  return [
+    { id:'m1', title:'Módulo 1: Introducción', lessons:[
+      { id:'m1-l1', title:'Bienvenida al curso', content: buildContent('Bienvenida al curso', 'En esta primera lección conocerás los objetivos del curso, la metodología y cómo aprovechar al máximo cada módulo.', ['Entender la estructura del curso','Configurar tu entorno de trabajo','Conocer al instructor']) },
+      { id:'m1-l2', title:'Configuración del entorno', content: buildContent('Configuración del entorno', 'Vamos a preparar todas las herramientas que necesitarás durante el curso. Sigue paso a paso las indicaciones.', ['Instalar el software necesario','Configurar tu editor','Verificar la instalación']) },
+      { id:'m1-l3', title:'Conceptos básicos', content: buildContent('Conceptos básicos', 'Antes de empezar a crear es fundamental entender los conceptos fundamentales que usaremos durante todo el curso.', ['Comprender la terminología','Identificar elementos clave','Aplicar en ejemplos']) },
+      { id:'m1-l4', title:'Primer proyecto', content: buildContent('Primer proyecto', 'Vamos a crear tu primer proyecto desde cero. Aplicarás lo aprendido en un caso real y tangible.', ['Crear la estructura','Implementar lo básico','Verificar el resultado']) }
+    ]},
+    { id:'m2', title:'Módulo 2: Fundamentos', lessons:[
+      { id:'m2-l1', title:'Variables y estructuras', content: buildContent('Variables y estructuras', 'Aprenderás a organizar la información y manipular datos de forma eficiente.', ['Declarar y usar variables','Trabajar con estructuras','Manejar tipos correctamente']) },
+      { id:'m2-l2', title:'Control de flujo', content: buildContent('Control de flujo', 'Los programas necesitan tomar decisiones. Aprenderás condicionales, bucles y funciones.', ['Escribir condicionales','Crear bucles eficientes','Diseñar funciones']) },
+      { id:'m2-l3', title:'Funciones y modularidad', content: buildContent('Funciones y modularidad', 'El código bien organizado es más fácil de mantener. Aquí aprenderás a estructurar tus funciones.', ['Definir funciones','Aplicar parámetros','Organizar código']) },
+      { id:'m2-l4', title:'Ejercicios prácticos', content: buildContent('Ejercicios prácticos', 'Pondremos a prueba todo lo aprendido con una serie de ejercicios guiados.', ['Resolver problemas','Depurar errores','Aplicar buenas prácticas']) }
+    ]},
+    { id:'m3', title:'Módulo 3: Intermedio', lessons:[
+      { id:'m3-l1', title:'Objetos y clases', content: buildContent('Objetos y clases', 'Modela el mundo real con objetos y clases. Aprenderás los principios de la programación orientada a objetos.', ['Crear objetos y clases','Aplicar herencia','Entender encapsulamiento']) },
+      { id:'m3-l2', title:'Manejo de errores', content: buildContent('Manejo de errores', 'Los errores son inevitables. Aprenderás a detectarlos, gestionarlos y prevenirlos.', ['Identificar tipos de errores','Usar validaciones','Registrar logs útiles']) },
+      { id:'m3-l3', title:'Trabajar con APIs', content: buildContent('Trabajar con APIs', 'Conecta tu aplicación con servicios externos y consume información en tiempo real.', ['Consumir APIs REST','Manejar asincronía','Autenticar peticiones']) },
+      { id:'m3-l4', title:'Proyecto integrador', content: buildContent('Proyecto integrador', 'Integraremos todos los conocimientos en una aplicación completa y funcional.', ['Diseñar la arquitectura','Implementar funcionalidades','Probar el resultado']) }
+    ]},
+    { id:'m4', title:'Módulo 4: Proyecto Final', lessons:[
+      { id:'m4-l1', title:'Diseño de la aplicación', content: buildContent('Diseño de la aplicación', 'Planificaremos el proyecto final, definiendo alcance, objetivos y estructura.', ['Definir el alcance','Diseñar la interfaz','Planificar tareas']) },
+      { id:'m4-l2', title:'Implementación', content: buildContent('Implementación', 'Manos a la obra: construiremos paso a paso la aplicación final.', ['Escribir el código','Integrar componentes','Aplicar mejoras']) },
+      { id:'m4-l3', title:'Pruebas y calidad', content: buildContent('Pruebas y calidad', 'Verificaremos que todo funciona correctamente y cumple los estándares de calidad.', ['Aplicar pruebas','Validar escenarios','Corregir problemas']) },
+      { id:'m4-l4', title:'Entrega final', content: buildContent('Entrega final', 'Prepárate para presentar y publicar tu proyecto. ¡Estás a un paso de completar el curso!', ['Preparar el despliegue','Documentar el proyecto','Presentar el resultado']) }
+    ]}
+  ];
+}
+
+const MODULES = buildModules();
+const ALL_LESSONS = MODULES.flatMap(m => m.lessons);
+const TOTAL = ALL_LESSONS.length;
+
+/* Evaluación: correctas = [1,2,0,3,1] (coincide con el backend) */
+const QUIZ = [
+  { q:'¿Qué significa HTML?', options:['Home Tool Markup Language','HyperText Markup Language','High Tech Modern Language','Hyperlink Machine Language'], correct:1 },
+  { q:'¿Cuál de estos es un lenguaje de programación?', options:['HTML','CSS','JavaScript','HTTP'], correct:2 },
+  { q:'¿Para qué sirve CSS?', options:['Definir los estilos visuales','Gestionar bases de datos','Controlar el servidor','Crear la lógica de la app'], correct:0 },
+  { q:'¿Qué significa UX?', options:['User Exchange','Ultra Experience','Universal Xperience','User Experience'], correct:3 },
+  { q:'¿Qué es un algoritmo?', options:['Un tipo de hardware','Una secuencia de pasos para resolver un problema','Un lenguaje de programación','Un tipo de archivo'], correct:1 }
+];
+
+/* ===== Estado ===== */
+let currentLessonId = null;
+let completed = new Set();
+let evalScore = null;
+let approved = false;
+let ratingValue = 0;
+
+const inscKey = 'punke_insc_' + user.id;
+const ratingKey = 'punke_rating_' + user.id + '_' + cursoId;
+
+function loadState() {
+  const enr = JSON.parse(localStorage.getItem(inscKey) || '[]');
+  const item = enr.find(x => x.cursoId === cursoId);
+  if (item) {
+    (item.modulosCompletados || '').split(',').filter(Boolean).forEach(id => completed.add(id));
+    if (item.evaluacion) evalScore = Number(item.evaluacion);
+    approved = item.aprobado === 'si';
+  }
+  const r = localStorage.getItem(ratingKey);
+  if (r) ratingValue = Number(r);
+}
+
+function saveState() {
+  const enr = JSON.parse(localStorage.getItem(inscKey) || '[]');
+  const idx = enr.findIndex(x => x.cursoId === cursoId);
+  const progress = Math.round((completed.size / TOTAL) * 100);
+  const entry = {
+    cursoId,
+    progreso: progress,
+    modulosCompletados: Array.from(completed).join(','),
+    evaluacion: evalScore || '',
+    aprobado: approved ? 'si' : 'no',
+    fecha: new Date().toISOString()
+  };
+  if (idx >= 0) enr[idx] = { ...enr[idx], ...entry };
+  else enr.push(entry);
+  localStorage.setItem(inscKey, JSON.stringify(enr));
+
+  // Sincronizar con backend si existe
+  if (!CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    const body = new URLSearchParams({
+      action:'updateProgress',
+      usuarioId:user.id,
+      cursoId,
+      progreso: progress,
+      modulosCompletados: entry.modulosCompletados
+    });
+    fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' }).catch(()=>{});
+  }
+}
+
+async function loadCourseInfo() {
+  let curso = null;
+  if (!CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    try {
+      const res = await fetch(CONFIG.API_URL + '?action=getCourse&id=' + encodeURIComponent(cursoId), { redirect:'follow' });
+      const data = await res.json();
+      if (data.ok) curso = data.curso;
+    } catch(e) {}
+  }
+  if (!curso) curso = DEMO_COURSES[cursoId];
+  if (!curso) {
+    document.getElementById('loading').innerHTML = '<div style="padding:20px;text-align:center;">Curso no encontrado. <a href="student.html" style="color:#2563EB;">Volver</a></div>';
+    return;
+  }
+  document.getElementById('headerCourseName').textContent = curso.titulo;
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('app').style.display = 'grid';
+  renderMenu();
+  const firstPending = ALL_LESSONS.find(l => !completed.has(l.id));
+  openLesson((firstPending || ALL_LESSONS[0]).id);
+}
+
+function renderMenu() {
+  const menu = document.getElementById('modulesMenu');
+  const evalUnlocked = completed.size === TOTAL;
+  let html = '';
+  MODULES.forEach(m => {
+    html += `<li class="module-item">
+      <div class="module-head">${m.title}</div>
+      <ul class="lessons-list">`;
+    m.lessons.forEach(l => {
+      const done = completed.has(l.id);
+      const active = l.id === currentLessonId;
+      html += `<li class="lesson-item ${done?'completed':''} ${active?'active':''}" onclick="openLesson('${l.id}')">
+        ${done
+          ? '<svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg>'}
+        <span>${l.title}</span>
+      </li>`;
+    });
+    html += `</ul></li>`;
+  });
+
+  const evalClass = approved ? 'passed' : (evalUnlocked ? '' : 'locked');
+  const evalLabel = approved ? 'Evaluación aprobada' : (evalUnlocked ? 'Evaluación final' : 'Evaluación final (bloqueada)');
+  const evalIcon = approved
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>'
+    : (evalUnlocked
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>');
+  html += `<li class="eval-item ${evalClass}" onclick="${evalUnlocked ? 'startEval()' : ''}">${evalIcon}<span>${evalLabel}</span></li>`;
+
+  menu.innerHTML = html;
+
+  const progress = Math.round((completed.size / TOTAL) * 100);
+  document.getElementById('globalProgress').style.width = progress + '%';
+  document.getElementById('progressText').textContent = progress + '% completado (' + completed.size + '/' + TOTAL + ')';
+}
+
+function openLesson(lessonId) {
+  currentLessonId = lessonId;
+  const lesson = ALL_LESSONS.find(l => l.id === lessonId);
+  if (!lesson) return;
+  const main = document.getElementById('lessonMain');
+  const done = completed.has(lesson.id);
+  const idx = ALL_LESSONS.findIndex(l => l.id === lessonId);
+  const prev = idx > 0 ? ALL_LESSONS[idx-1] : null;
+  const next = idx < ALL_LESSONS.length-1 ? ALL_LESSONS[idx+1] : null;
+
+  main.innerHTML = `
+    ${lesson.content}
+    <div class="lesson-actions">
+      <div>${prev ? `<button class="btn btn-outline" onclick="openLesson('${prev.id}')">← Anterior</button>` : ''}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${done
+          ? '<button class="btn btn-outline" disabled style="color:#10B981;border-color:#10B981;">Completada</button>'
+          : '<button class="btn btn-primary" onclick="completeLesson()">Marcar como completada</button>'}
+        ${next ? `<button class="btn btn-outline" onclick="openLesson('${next.id}')">Siguiente →</button>` : ''}
+      </div>
+    </div>
+  `;
+  renderMenu();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+function completeLesson() {
+  if (!currentLessonId) return;
+  completed.add(currentLessonId);
+  saveState();
+  renderMenu();
+  const idx = ALL_LESSONS.findIndex(l => l.id === currentLessonId);
+  if (idx < ALL_LESSONS.length - 1) {
+    openLesson(ALL_LESSONS[idx+1].id);
+  } else {
+    openLesson(currentLessonId);
+  }
+}
+
+function startEval() {
+  if (completed.size < TOTAL) return;
+  const main = document.getElementById('lessonMain');
+  if (approved) { renderResult(); return; }
+  main.innerHTML = `
+    <div class="lesson-breadcrumb">Evaluación final</div>
+    <h1>Evaluación final</h1>
+    <p style="color:#6B7280;margin-bottom:28px;">Responde las 5 preguntas. Necesitas al menos <strong>80% (4 de 5)</strong> para aprobar.</p>
+    <div class="eval-card">
+      <form id="quizForm" onsubmit="event.preventDefault(); submitEval();">
+        ${QUIZ.map((q, i) => `
+          <div class="eval-q">
+            <h4>${i+1}. ${q.q}</h4>
+            ${q.options.map((opt, j) => `
+              <label class="eval-opt" onclick="selectOpt(this, ${i}, ${j})">
+                <input type="radio" name="q${i}" value="${j}"> ${opt}
+              </label>
+            `).join('')}
+          </div>
+        `).join('')}
+        <div style="text-align:center;margin-top:16px;">
+          <button type="submit" class="btn btn-primary" style="padding:12px 32px;font-size:15px;">Enviar respuestas</button>
+        </div>
+      </form>
+    </div>
+  `;
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+function selectOpt(el, qi, oi) {
+  const card = el.closest('.eval-card');
+  card.querySelectorAll(`input[name="q${qi}"]`).forEach(inp => inp.closest('.eval-opt').classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function submitEval() {
+  const answers = [];
+  for (let i = 0; i < QUIZ.length; i++) {
+    const sel = document.querySelector(`input[name="q${i}"]:checked`);
+    if (!sel) { alert('Responde todas las preguntas'); return; }
+    answers.push(Number(sel.value));
+  }
+  let correct = 0;
+  QUIZ.forEach((q, i) => { if (answers[i] === q.correct) correct++; });
+  evalScore = Math.round((correct / QUIZ.length) * 100);
+  approved = evalScore >= 80;
+  saveState();
+
+  if (!CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    const body = new URLSearchParams({
+      action:'submitEvaluation',
+      usuarioId:user.id,
+      cursoId,
+      respuestas: answers.join(',')
+    });
+    fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' }).catch(()=>{});
+  }
+
+  renderResult();
+}
+
+function renderResult() {
+  const main = document.getElementById('lessonMain');
+  const starsHtml = [1,2,3,4,5].map(n =>
+    `<svg viewBox="0 0 24 24" fill="${n<=ratingValue?'currentColor':'none'}" stroke="currentColor" stroke-width="1.5" class="${n<=ratingValue?'active':''}" onclick="rateTutor(${n})"><path d="M12 2l2 7h7l-5.5 4 2 7L12 16l-5.5 4 2-7L3 9h7z"/></svg>`
+  ).join('');
+
+  main.innerHTML = `
+    <div class="result-card">
+      <div class="result-icon ${approved?'success':'fail'}">
+        ${approved
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'}
+      </div>
+      <h2>${approved ? '¡Felicitaciones, aprobaste!' : 'No aprobaste esta vez'}</h2>
+      <div class="score">${evalScore}%</div>
+      <p>${approved
+        ? 'Has completado exitosamente el curso. Tu constancia será enviada por el administrador a tu correo.'
+        : 'Necesitas al menos 80% para aprobar. Puedes volver a intentarlo.'}</p>
+
+      ${approved ? `
+        <div class="rating-widget">
+          <p>¿Cómo calificarías a tu tutor?</p>
+          <div class="rating-stars">${starsHtml}</div>
+          <p style="margin-top:10px;color:#6B7280;font-size:12px;" id="ratingMsg">${ratingValue>0?'Gracias por tu evaluación':''}</p>
+        </div>
+        <div style="background:#F0FDF4;border:1px solid #86EFAC;color:#065F46;padding:16px;border-radius:10px;margin-top:20px;font-size:14px;text-align:left;">
+          <strong>Constancia en camino</strong><br>
+          Recibirás tu certificado en <strong>${user.email}</strong> en las próximas 24 horas.
+        </div>
+        <div style="margin-top:28px;">
+          <a href="student.html" class="btn btn-primary" style="padding:12px 28px;font-size:15px;">Volver a mis cursos</a>
+        </div>
+      ` : `
+        <div style="margin-top:28px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn btn-primary" style="padding:12px 28px;font-size:15px;" onclick="startEval()">Volver a intentar</button>
+          <a href="student.html" class="btn btn-outline" style="padding:12px 28px;font-size:15px;">Mis cursos</a>
+        </div>
+      `}
+    </div>
+  `;
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+function rateTutor(n) {
+  ratingValue = n;
+  localStorage.setItem(ratingKey, String(n));
+  renderResult();
+  if (!CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    const body = new URLSearchParams({
+      action:'rateTutor',
+      usuarioId:user.id,
+      cursoId,
+      estrellas:n
+    });
+    fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' }).catch(()=>{});
+  }
+}
+
+loadState();
+loadCourseInfo();
+</script>
+</body>
+</html>
