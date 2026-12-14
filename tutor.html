@@ -64,6 +64,9 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
       <li><button data-tab="students">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>Estudiantes
       </button></li>
+      <li><button data-tab="courses">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h6l4 4h10v12H2z"/><path d="M8 21h12"/></svg>Mis cursos
+      </button></li>
     </ul>
     <div class="sidebar-footer">
       <div class="user-name" id="userName">Tutor</div>
@@ -110,11 +113,68 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
         <div id="studentsList"></div>
       </div>
     </div>
+
+    <div id="tab-courses" class="tab-content">
+  <h1>Mis cursos</h1>
+  <p class="subtitle">Crea y gestiona los cursos que impartes.</p>
+
+  <div class="card">
+    <h3 style="margin-bottom:16px;" id="formTitle">Crear nuevo curso</h3>
+    <form id="courseForm">
+      <input type="hidden" id="editCourseId">
+      <div class="form-group">
+        <label>Título del curso *</label>
+        <input type="text" id="courseTitle" required placeholder="Ej: Introducción a React">
+      </div>
+      <div class="form-group">
+        <label>Descripción *</label>
+        <textarea id="courseDesc" required placeholder="Describe de qué trata el curso..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Categoría</label>
+        <select id="courseCat">
+          <option value="Programación">Programación</option>
+          <option value="Diseño">Diseño</option>
+          <option value="Marketing">Marketing</option>
+          <option value="Arte">Arte</option>
+          <option value="Ofimática">Ofimática</option>
+          <option value="Negocios">Negocios</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Nivel</label>
+        <select id="courseLevel">
+          <option value="Principiante">Principiante</option>
+          <option value="Intermedio">Intermedio</option>
+          <option value="Avanzado">Avanzado</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Precio (0 = gratis)</label>
+        <input type="number" id="coursePrice" value="0" min="0" step="1">
+      </div>
+      <div class="form-group">
+        <label>URL de imagen (opcional)</label>
+        <input type="url" id="courseImage" placeholder="https://...">
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="submit" class="btn btn-primary" id="submitBtn">Crear curso</button>
+        <button type="button" class="btn btn-outline" id="cancelEditBtn" style="display:none;" onclick="cancelEdit()">Cancelar edición</button>
+      </div>
+    </form>
+    <div id="courseMsg" style="margin-top:12px;"></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:16px;">Cursos publicados</h3>
+    <div id="tutorCoursesList" class="empty">Cargando...</div>
+  </div>
+</div>
   </main>
 </div>
 
 <script>
-const CONFIG = { LOGO_URL: "https://static.wixstatic.com/media/1580a1_49c5e261837d47559bffdca0f03228c4~mv2.png/v1/fill/w_117,h_87,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo_edited.png", API_URL: "https://script.google.com/macros/s/AKfycbwrHBAV0F_4VuYMIQU8G5Gk6j7-iGi_lMa_NyPDjvYvmK7cI0PmA-NqtS9HCTZP_dnEfw/exec" };
+const CONFIG = { LOGO_URL: "https://static.wixstatic.com/media/1580a1_49c5e261837d47559bffdca0f03228c4~mv2.png/v1/fill/w_117,h_87,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo_edited.png", API_URL: "https://script.google.com/macros/s/AKfycbwdHunadQi1nr-TvGoXviCqCuzET8gFMYJISMk5i6D1T0ZxwolDfpAP9JW3vcBXDVM2iw/exec" };
 if (CONFIG.LOGO_URL) {
   const img = document.getElementById('logoImg');
   img.src = CONFIG.LOGO_URL;
@@ -224,6 +284,8 @@ async function loadStudents() {
     ${inscripciones.map(i => `<tr><td>${i.usuario.nombre||'-'}</td><td>${i.usuario.email||'-'}</td><td>${i.progreso||0}%</td><td>${i.evaluacion||'-'}</td></tr>`).join('')}
   </tbody></table>`;
 }
+
+
 
 loadSessions();
 </script>
