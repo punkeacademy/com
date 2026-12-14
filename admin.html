@@ -15,7 +15,7 @@ a{color:inherit;text-decoration:none;}
 .sidebar{background:#fff;border-right:1px solid var(--border);padding:24px 20px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;}
 .logo{display:flex;align-items:center;gap:8px;font-family:'Lora',serif;font-size:22px;font-weight:700;color:var(--blue);margin-bottom:32px;padding:0 8px;}
 .logo img{height:36px;object-fit:contain;}
-.menu{list-style:none;flex:1;}
+.menu{list-style:none;flex:1;overflow-y:auto;}
 .menu li button{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:8px;font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px;cursor:pointer;border:none;background:transparent;width:100%;text-align:left;font-family:inherit;}
 .menu li button:hover{background:var(--bg);}
 .menu li button.active{background:#EFF6FF;color:var(--blue);font-weight:600;}
@@ -36,10 +36,12 @@ a{color:inherit;text-decoration:none;}
 .stat-card .value{font-family:'Lora',serif;font-size:32px;font-weight:700;color:var(--blue);}
 .form-group{margin-bottom:16px;}
 .form-group label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;}
-.form-group input,.form-group select{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px;}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px;background:#fff;}
+.form-group textarea{resize:vertical;min-height:80px;}
 .btn{padding:9px 16px;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;border:none;font-family:inherit;}
 .btn-primary{background:var(--blue);color:#fff;}
 .btn-primary:hover{background:var(--blue-dark);}
+.btn-outline{background:#fff;border:1px solid var(--border);}
 .btn-danger{background:#DC2626;color:#fff;}
 .btn-success{background:#10B981;color:#fff;}
 .btn-sm{padding:6px 12px;font-size:12px;}
@@ -74,6 +76,12 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
       <li><button data-tab="users">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Usuarios
       </button></li>
+      <li><button data-tab="courses">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4h6l4 4h10v12H2z"/></svg>Cursos
+      </button></li>
+      <li><button data-tab="enrollments">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Asignaciones
+      </button></li>
     </ul>
     <div class="sidebar-footer">
       <div class="user-name" id="userName">Admin</div>
@@ -97,17 +105,13 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
     <div id="tab-payments" class="tab-content">
       <h1>Pagos</h1>
       <p class="subtitle">Aprueba pagos pendientes para dar acceso a los cursos.</p>
-      <div class="card">
-        <div id="paymentsList" class="empty">Cargando...</div>
-      </div>
+      <div class="card"><div id="paymentsList" class="empty">Cargando...</div></div>
     </div>
 
     <div id="tab-certificates" class="tab-content">
       <h1>Enviar constancias</h1>
       <p class="subtitle">Selecciona un estudiante aprobado para enviarle su certificado por email.</p>
-      <div class="card">
-        <div id="certList" class="empty">Cargando...</div>
-      </div>
+      <div class="card"><div id="certList" class="empty">Cargando...</div></div>
     </div>
 
     <div id="tab-users" class="tab-content">
@@ -117,20 +121,93 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
         <h3 style="margin-bottom:16px;">Crear usuario</h3>
         <div class="form-group"><label>Nombre</label><input type="text" id="newUserName"></div>
         <div class="form-group"><label>Email</label><input type="email" id="newUserEmail"></div>
+        <div class="form-group"><label>Contraseña</label><input type="text" id="newUserPassword" placeholder="punke123" value="punke123"></div>
         <div class="form-group"><label>Rol</label>
           <select id="newUserRole"><option value="estudiante">Estudiante</option><option value="tutor">Tutor</option><option value="admin">Administrador</option></select>
         </div>
         <button class="btn btn-primary" onclick="createUser()">Crear</button>
       </div>
+      <div class="card"><div id="usersList" class="empty">Cargando...</div></div>
+    </div>
+
+    <div id="tab-courses" class="tab-content">
+      <h1>Cursos</h1>
+      <p class="subtitle">Gestiona todos los cursos de la plataforma.</p>
       <div class="card">
-        <div id="usersList" class="empty">Cargando...</div>
+        <h3 style="margin-bottom:16px;" id="formTitleAdmin">Crear nuevo curso</h3>
+        <form id="courseFormAdmin">
+          <div class="form-group">
+            <label>Título del curso *</label>
+            <input type="text" id="courseTitleAdmin" required placeholder="Ej: Introducción a React">
+          </div>
+          <div class="form-group">
+            <label>Descripción *</label>
+            <textarea id="courseDescAdmin" required placeholder="Describe de qué trata el curso..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Tutor asignado *</label>
+            <select id="courseTutorAdmin" required><option value="">Selecciona un tutor</option></select>
+          </div>
+          <div class="form-group">
+            <label>Categoría</label>
+            <select id="courseCatAdmin">
+              <option value="Programación">Programación</option>
+              <option value="Diseño">Diseño</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Arte">Arte</option>
+              <option value="Ofimática">Ofimática</option>
+              <option value="Negocios">Negocios</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Nivel</label>
+            <select id="courseLevelAdmin">
+              <option value="Principiante">Principiante</option>
+              <option value="Intermedio">Intermedio</option>
+              <option value="Avanzado">Avanzado</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Precio (0 = gratis)</label>
+            <input type="number" id="coursePriceAdmin" value="0" min="0" step="1">
+          </div>
+          <div class="form-group">
+            <label>URL de imagen (opcional)</label>
+            <input type="url" id="courseImageAdmin" placeholder="https://...">
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="submit" class="btn btn-primary" id="submitBtnAdmin">Crear curso</button>
+            <button type="button" class="btn btn-outline" id="cancelEditBtnAdmin" style="display:none;" onclick="cancelEditAdmin()">Cancelar edición</button>
+          </div>
+        </form>
+        <div id="courseMsgAdmin" style="margin-top:12px;"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:16px;">Todos los cursos</h3>
+        <div id="adminCoursesList" class="empty">Cargando...</div>
+      </div>
+    </div>
+
+    <div id="tab-enrollments" class="tab-content">
+      <h1>Asignaciones</h1>
+      <p class="subtitle">Asigna cursos a estudiantes manualmente.</p>
+      <div class="card">
+        <h3 style="margin-bottom:16px;">Nueva asignación</h3>
+        <div class="form-group"><label>Estudiante</label><select id="assignUserSelect"></select></div>
+        <div class="form-group"><label>Curso</label><select id="assignCourseSelect"></select></div>
+        <button class="btn btn-primary" onclick="assignCourse()">Asignar curso</button>
+        <div id="assignMsg" style="margin-top:12px;"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:16px;">Inscripciones actuales</h3>
+        <div id="enrollmentsList" class="empty">Cargando...</div>
       </div>
     </div>
   </main>
 </div>
 
 <script>
-const CONFIG = { LOGO_URL: "https://static.wixstatic.com/media/1580a1_49c5e261837d47559bffdca0f03228c4~mv2.png/v1/fill/w_117,h_87,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo_edited.png", API_URL: "https://script.google.com/macros/s/AKfycbwdHunadQi1nr-TvGoXviCqCuzET8gFMYJISMk5i6D1T0ZxwolDfpAP9JW3vcBXDVM2iw/exec" };
+const CONFIG = { LOGO_URL: "", API_URL: "https://script.google.com/macros/s/AKfycbxhy2wxeorygo_nyN4DbAiz31w9trgC1gWTHe2RSRNsBFIMQIjDlvgiHIXFL28tM5pTrA/exec" };
 if (CONFIG.LOGO_URL) {
   const img = document.getElementById('logoImg');
   img.src = CONFIG.LOGO_URL;
@@ -152,9 +229,12 @@ document.querySelectorAll('.menu button[data-tab]').forEach(btn => {
     document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-    if (btn.dataset.tab === 'payments') loadPayments();
-    if (btn.dataset.tab === 'certificates') loadCertificates();
-    if (btn.dataset.tab === 'users') loadUsers();
+    const tab = btn.dataset.tab;
+    if (tab === 'payments') loadPayments();
+    if (tab === 'certificates') loadCertificates();
+    if (tab === 'users') loadUsers();
+    if (tab === 'courses') loadAdminCourses();
+    if (tab === 'enrollments') loadEnrollments();
   });
 });
 
@@ -165,9 +245,7 @@ function logout() {
 }
 
 async function apiCall(action, data) {
-  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
-    return { ok:false, demo:true };
-  }
+  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) return { ok:false, demo:true };
   try {
     const body = new URLSearchParams({ action, ...data });
     const res = await fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' });
@@ -175,30 +253,25 @@ async function apiCall(action, data) {
   } catch(e) { return { ok:false }; }
 }
 
+/* ====== DASHBOARD ====== */
 async function loadDashboard() {
-  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
-    document.getElementById('statUsers').textContent = '2';
-    document.getElementById('statCourses').textContent = '6';
-    document.getElementById('statEnrolls').textContent = '0';
-    document.getElementById('statPending').textContent = '0';
-    return;
-  }
   const r = await apiCall('getStats', {});
   if (r.ok) {
     document.getElementById('statUsers').textContent = r.stats.usuarios;
     document.getElementById('statCourses').textContent = r.stats.cursos;
     document.getElementById('statEnrolls').textContent = r.stats.inscripciones;
     document.getElementById('statPending').textContent = r.stats.pagosPendientes;
+  } else {
+    document.getElementById('statUsers').textContent = '2';
+    document.getElementById('statCourses').textContent = '6';
+    document.getElementById('statEnrolls').textContent = '0';
+    document.getElementById('statPending').textContent = '0';
   }
 }
 
+/* ====== PAGOS ====== */
 async function loadPayments() {
   const cont = document.getElementById('paymentsList');
-  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
-    cont.className = 'empty';
-    cont.innerHTML = 'Sin pagos pendientes en modo demo.';
-    return;
-  }
   const r = await apiCall('getPendingPayments', {});
   if (!r.ok || !r.pagos || r.pagos.length === 0) {
     cont.className = 'empty';
@@ -219,66 +292,57 @@ async function loadPayments() {
 
 async function approvePayment(pagoId) {
   const r = await apiCall('approvePayment', { pagoId, aprobadoPor: user.email });
-  if (r.ok) {
-    alert('Pago aprobado y correo enviado');
-    loadPayments();
-  } else {
-    alert(r.error || 'Error');
-  }
+  if (r.ok) { alert('Pago aprobado y correo enviado'); loadPayments(); }
+  else alert(r.error || 'Error');
 }
 
+/* ====== CERTIFICADOS ====== */
 async function loadCertificates() {
   const cont = document.getElementById('certList');
-  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+  const r = await apiCall('getEnrollments', {});
+  if (!r.ok) {
     cont.className = 'empty';
-    cont.innerHTML = 'Sin datos en modo demo.';
+    cont.innerHTML = 'Sin datos.';
     return;
   }
-  // Reutilizamos usuarios + inscripciones aprobadas
-  const rUsers = await apiCall('getUsers', {});
-  if (!rUsers.ok) { cont.innerHTML = 'Error cargando datos'; return; }
-  // Aproximación: mostramos usuarios estudiantes
-  const estudiantes = (rUsers.usuarios || []).filter(u => u.rol === 'estudiante');
-  if (estudiantes.length === 0) {
+  const aprobados = (r.inscripciones || []).filter(i => i.aprobado === 'si' || Number(i.evaluacion) >= 80);
+  if (aprobados.length === 0) {
     cont.className = 'empty';
-    cont.innerHTML = 'No hay estudiantes registrados.';
+    cont.innerHTML = 'No hay estudiantes aprobados aún.';
     return;
   }
   cont.className = '';
-  cont.innerHTML = `<table><thead><tr><th>Estudiante</th><th>Email</th><th>Curso ID</th><th>Acción</th></tr></thead><tbody>
-    ${estudiantes.map(e => `<tr>
-      <td>${e.nombre}</td>
-      <td>${e.email}</td>
-      <td><input type="text" id="certcurso_${e.id}" placeholder="ID curso" style="padding:6px;border:1px solid #E5E7EB;border-radius:6px;width:100px;"></td>
-      <td><button class="btn btn-primary btn-sm" onclick="sendCert('${e.id}')">Enviar constancia</button></td>
+  cont.innerHTML = `<table><thead><tr><th>Estudiante</th><th>Curso</th><th>Nota</th><th>Acción</th></tr></thead><tbody>
+    ${aprobados.map(i => `<tr>
+      <td>${i.usuario.nombre || '-'}<br><small style="color:#6B7280;">${i.usuario.email || ''}</small></td>
+      <td>${i.curso.titulo || '-'}</td>
+      <td>${i.evaluacion || '-'}/100</td>
+      <td><button class="btn btn-primary btn-sm" onclick="sendCert('${i.usuarioId}','${i.cursoId}')">Enviar constancia</button></td>
     </tr>`).join('')}
   </tbody></table>`;
 }
 
-async function sendCert(usuarioId) {
-  const cursoId = document.getElementById('certcurso_' + usuarioId).value.trim();
-  if (!cursoId) { alert('Ingresa el ID del curso'); return; }
+async function sendCert(usuarioId, cursoId) {
   const r = await apiCall('sendCertificate', { usuarioId, cursoId });
   if (r.ok) alert('Constancia enviada');
   else alert(r.error || 'Error');
 }
 
+/* ====== USUARIOS ====== */
 async function loadUsers() {
   const cont = document.getElementById('usersList');
-  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+  const r = await apiCall('getUsers', {});
+  if (!r.ok) {
     cont.className = 'empty';
-    cont.innerHTML = 'Sin datos en modo demo.';
+    cont.innerHTML = 'Sin datos.';
     return;
   }
-  const r = await apiCall('getUsers', {});
-  if (!r.ok) { cont.innerHTML = 'Error'; return; }
   const usuarios = r.usuarios || [];
-  if (usuarios.length === 0) { cont.className='empty'; cont.innerHTML='Sin usuarios'; return; }
+  if (usuarios.length === 0) { cont.className = 'empty'; cont.innerHTML = 'Sin usuarios'; return; }
   cont.className = '';
   cont.innerHTML = `<table><thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Acción</th></tr></thead><tbody>
     ${usuarios.map(u => `<tr>
-      <td>${u.nombre}</td>
-      <td>${u.email}</td>
+      <td>${u.nombre}</td><td>${u.email}</td>
       <td><span class="badge badge-approved">${u.rol}</span></td>
       <td><button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}')">Eliminar</button></td>
     </tr>`).join('')}
@@ -288,22 +352,236 @@ async function loadUsers() {
 async function createUser() {
   const nombre = document.getElementById('newUserName').value.trim();
   const email = document.getElementById('newUserEmail').value.trim();
+  const password = document.getElementById('newUserPassword').value || 'punke123';
   const rol = document.getElementById('newUserRole').value;
   if (!nombre || !email) { alert('Datos incompletos'); return; }
-  const r = await apiCall('createUser', { nombre, email, rol });
+  const r = await apiCall('createUser', { nombre, email, rol, password });
   if (r.ok) {
     document.getElementById('newUserName').value = '';
     document.getElementById('newUserEmail').value = '';
+    document.getElementById('newUserPassword').value = 'punke123';
     loadUsers();
-  } else {
-    alert(r.error || 'Error');
-  }
+  } else alert(r.error || 'Error');
 }
 
 async function deleteUser(id) {
   if (!confirm('¿Eliminar usuario?')) return;
   const r = await apiCall('deleteUser', { id });
   if (r.ok) loadUsers();
+  else alert(r.error || 'Error');
+}
+
+/* ====== CURSOS (ADMIN) ====== */
+let editingCourseIdAdmin = null;
+let adminCoursesCache = [];
+
+async function loadAdminCourses() {
+  const cont = document.getElementById('adminCoursesList');
+  const tutorSel = document.getElementById('courseTutorAdmin');
+  cont.className = 'empty';
+  cont.innerHTML = 'Cargando...';
+
+  const rUsers = await apiCall('getUsers', {});
+  if (rUsers.ok) {
+    const tutores = (rUsers.usuarios || []).filter(u => u.rol === 'tutor' || u.rol === 'teacher');
+    const curr = tutorSel.value;
+    tutorSel.innerHTML = '<option value="">Selecciona un tutor</option>' +
+      tutores.map(t => `<option value="${t.nombre}">${t.nombre} (${t.email})</option>`).join('');
+    tutorSel.value = curr;
+  }
+
+  let courses = [];
+  const r = await apiCall('getCourses', {});
+  if (r.ok) courses = r.cursos || [];
+  else courses = JSON.parse(localStorage.getItem('punke_courses') || '[]');
+
+  adminCoursesCache = courses;
+  renderAdminCourses(courses);
+}
+
+function renderAdminCourses(courses) {
+  const cont = document.getElementById('adminCoursesList');
+  if (courses.length === 0) {
+    cont.className = 'empty';
+    cont.innerHTML = 'No hay cursos creados aún.';
+    return;
+  }
+  cont.className = '';
+  cont.innerHTML = `<table>
+    <thead><tr><th>ID</th><th>Título</th><th>Tutor</th><th>Categoría</th><th>Precio</th><th>Estudiantes</th><th>Acciones</th></tr></thead>
+    <tbody>
+      ${courses.map(c => `<tr>
+        <td style="font-family:monospace;font-size:12px;color:#6B7280;">${c.id}</td>
+        <td><strong>${c.titulo}</strong></td>
+        <td>${c.tutor || '-'}</td>
+        <td>${c.categoria || '-'}</td>
+        <td>${Number(c.precio) > 0 ? '$' + c.precio : '<span style="color:#10B981;font-weight:600;">Gratis</span>'}</td>
+        <td>${c.estudiantes || 0}</td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-outline btn-sm" onclick="editCourseAdmin('${c.id}')" style="margin-right:4px;">Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteCourseAdmin('${c.id}','${c.titulo.replace(/'/g,"\\'")}')">Eliminar</button>
+        </td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+document.getElementById('courseFormAdmin').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const titulo = document.getElementById('courseTitleAdmin').value.trim();
+  const descripcion = document.getElementById('courseDescAdmin').value.trim();
+  const tutor = document.getElementById('courseTutorAdmin').value;
+  const categoria = document.getElementById('courseCatAdmin').value;
+  const nivel = document.getElementById('courseLevelAdmin').value;
+  const precio = Number(document.getElementById('coursePriceAdmin').value) || 0;
+  const imagen = document.getElementById('courseImageAdmin').value.trim();
+  const msg = document.getElementById('courseMsgAdmin');
+
+  if (!titulo || !descripcion) { msg.innerHTML = '<div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:6px;font-size:13px;">Título y descripción son requeridos</div>'; return; }
+  if (!tutor) { msg.innerHTML = '<div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:6px;font-size:13px;">Debes seleccionar un tutor</div>'; return; }
+
+  const payload = { titulo, descripcion, tutor, categoria, nivel, precio, imagen, actor: user.email };
+
+  let result;
+  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    const courses = JSON.parse(localStorage.getItem('punke_courses') || '[]');
+    if (editingCourseIdAdmin) {
+      const idx = courses.findIndex(c => c.id === editingCourseIdAdmin);
+      if (idx >= 0) courses[idx] = { ...courses[idx], ...payload };
+      result = { ok:true };
+    } else {
+      const newId = 'c_' + Date.now();
+      courses.push({ id: newId, ...payload, modulos:'4', rating:'0', estudiantes:'0' });
+      result = { ok:true, id: newId };
+    }
+    localStorage.setItem('punke_courses', JSON.stringify(courses));
+  } else {
+    if (editingCourseIdAdmin) { payload.id = editingCourseIdAdmin; result = await apiCall('updateCourse', payload); }
+    else result = await apiCall('createCourse', payload);
+  }
+
+  if (result.ok) {
+    msg.innerHTML = `<div style="background:#D1FAE5;color:#065F46;padding:10px;border-radius:6px;font-size:13px;">${editingCourseIdAdmin ? 'Curso actualizado' : 'Curso creado'}</div>`;
+    resetFormAdmin();
+    loadAdminCourses();
+    setTimeout(() => { msg.innerHTML = ''; }, 2000);
+  } else {
+    msg.innerHTML = `<div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:6px;font-size:13px;">${result.error || 'Error al guardar'}</div>`;
+  }
+});
+
+async function editCourseAdmin(id) {
+  let course = adminCoursesCache.find(c => c.id === id);
+  if (!course) {
+    const r = await apiCall('getCourse', { id });
+    if (r.ok) course = r.curso;
+  }
+  if (!course) { alert('Curso no encontrado'); return; }
+
+  editingCourseIdAdmin = id;
+  document.getElementById('courseTitleAdmin').value = course.titulo || '';
+  document.getElementById('courseDescAdmin').value = course.descripcion || '';
+  document.getElementById('courseTutorAdmin').value = course.tutor || '';
+  document.getElementById('courseCatAdmin').value = course.categoria || 'Programación';
+  document.getElementById('courseLevelAdmin').value = course.nivel || 'Principiante';
+  document.getElementById('coursePriceAdmin').value = course.precio || 0;
+  document.getElementById('courseImageAdmin').value = course.imagen || '';
+
+  document.getElementById('formTitleAdmin').textContent = 'Editar curso';
+  document.getElementById('submitBtnAdmin').textContent = 'Guardar cambios';
+  document.getElementById('cancelEditBtnAdmin').style.display = 'inline-block';
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+function cancelEditAdmin() { resetFormAdmin(); }
+
+function resetFormAdmin() {
+  editingCourseIdAdmin = null;
+  document.getElementById('courseFormAdmin').reset();
+  document.getElementById('coursePriceAdmin').value = 0;
+  document.getElementById('formTitleAdmin').textContent = 'Crear nuevo curso';
+  document.getElementById('submitBtnAdmin').textContent = 'Crear curso';
+  document.getElementById('cancelEditBtnAdmin').style.display = 'none';
+}
+
+async function deleteCourseAdmin(id, titulo) {
+  if (!confirm(`¿Eliminar el curso "${titulo}"?\n\nEsto también eliminará todas las inscripciones asociadas.`)) return;
+  let result;
+  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    const courses = JSON.parse(localStorage.getItem('punke_courses') || '[]').filter(c => c.id !== id);
+    localStorage.setItem('punke_courses', JSON.stringify(courses));
+    result = { ok:true };
+  } else {
+    result = await apiCall('deleteCourse', { id, actor: user.email });
+  }
+  if (result.ok) loadAdminCourses();
+  else alert('Error: ' + (result.error || 'desconocido'));
+}
+
+/* ====== ASIGNACIONES ====== */
+async function loadEnrollments() {
+  const cont = document.getElementById('enrollmentsList');
+  const userSel = document.getElementById('assignUserSelect');
+  const courseSel = document.getElementById('assignCourseSelect');
+
+  const r = await apiCall('getEnrollments', {});
+  if (!r.ok) {
+    cont.className = 'empty';
+    cont.innerHTML = 'Sin datos en modo demo. Configura el API_URL para gestionar asignaciones.';
+    return;
+  }
+
+  const estudiantes = (r.usuarios || []).filter(u => u.rol === 'estudiante' || u.rol === 'student');
+  userSel.innerHTML = '<option value="">Selecciona estudiante</option>' +
+    estudiantes.map(u => `<option value="${u.id}">${u.nombre} (${u.email})</option>`).join('');
+  courseSel.innerHTML = '<option value="">Selecciona curso</option>' +
+    (r.cursos || []).map(c => `<option value="${c.id}">${c.titulo}</option>`).join('');
+
+  const inscripciones = r.inscripciones || [];
+  if (inscripciones.length === 0) {
+    cont.className = 'empty';
+    cont.innerHTML = 'No hay inscripciones registradas.';
+    return;
+  }
+  cont.className = '';
+  cont.innerHTML = `<table>
+    <thead><tr><th>Estudiante</th><th>Email</th><th>Curso</th><th>Progreso</th><th>Estado</th><th>Acción</th></tr></thead>
+    <tbody>
+      ${inscripciones.map(i => `<tr>
+        <td>${i.usuario.nombre || '-'}</td>
+        <td>${i.usuario.email || '-'}</td>
+        <td>${i.curso.titulo || '-'}</td>
+        <td>${i.progreso || 0}%</td>
+        <td>${i.aprobado === 'si' ? '<span class="badge badge-approved">Aprobado</span>' : '<span class="badge badge-pending">En progreso</span>'}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="unassignCourse('${i.id}')">Quitar</button></td>
+      </tr>`).join('')}
+    </tbody>
+  </table>`;
+}
+
+async function assignCourse() {
+  const usuarioId = document.getElementById('assignUserSelect').value;
+  const cursoId = document.getElementById('assignCourseSelect').value;
+  const msg = document.getElementById('assignMsg');
+
+  if (!usuarioId || !cursoId) {
+    msg.innerHTML = '<div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:6px;font-size:13px;">Selecciona estudiante y curso</div>';
+    return;
+  }
+
+  const r = await apiCall('assignCourse', { usuarioId, cursoId, actor: user.email });
+  if (r.ok) {
+    msg.innerHTML = '<div style="background:#D1FAE5;color:#065F46;padding:10px;border-radius:6px;font-size:13px;">Curso asignado correctamente</div>';
+    setTimeout(() => { msg.innerHTML = ''; loadEnrollments(); }, 1500);
+  } else {
+    msg.innerHTML = `<div style="background:#FEE2E2;color:#991B1B;padding:10px;border-radius:6px;font-size:13px;">${r.error || 'Error'}</div>`;
+  }
+}
+
+async function unassignCourse(inscripcionId) {
+  if (!confirm('¿Quitar esta asignación?')) return;
+  const r = await apiCall('unassignCourse', { inscripcionId });
+  if (r.ok) loadEnrollments();
   else alert(r.error || 'Error');
 }
 

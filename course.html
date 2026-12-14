@@ -20,7 +20,6 @@ a{color:inherit;text-decoration:none;}
 .btn-primary{background:var(--blue);color:#fff;}
 .btn-primary:hover{background:var(--blue-dark);}
 .btn-outline{background:#fff;border:1px solid var(--border);}
-
 .course-hero{background:linear-gradient(135deg,#0F172A,#1E40AF);color:#fff;padding:48px 0;}
 .course-hero-inner{display:grid;grid-template-columns:2fr 1fr;gap:40px;align-items:start;}
 .course-hero h1{font-size:38px;margin-bottom:16px;line-height:1.2;}
@@ -58,22 +57,18 @@ a{color:inherit;text-decoration:none;}
 <header class="header">
   <div class="container header-inner">
     <a href="index.html" class="logo">
-      <img id="logoImg" src="https://static.wixstatic.com/media/1580a1_49c5e261837d47559bffdca0f03228c4~mv2.png/v1/fill/w_117,h_87,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo_edited.png" alt="Punke" style="display:none;">
+      <img id="logoImg" src="" alt="Punke" style="display:none;">
       <span id="logoText">Punke</span>
     </a>
-    <a href="index.html" class="btn btn-outline">← Volver</a>
+    <a href="index.html" class="btn btn-outline">Volver</a>
   </div>
 </header>
 
 <div id="loading" class="loading-box">Cargando curso...</div>
 <div id="courseContent" style="display:none;"></div>
 
-<script>
-const CONFIG = {
-  LOGO_URL: "https://static.wixstatic.com/media/1580a1_49c5e261837d47559bffdca0f03228c4~mv2.png/v1/fill/w_117,h_87,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo_edited.png",
-  API_URL: "https://script.google.com/macros/s/AKfycbwdHunadQi1nr-TvGoXviCqCuzET8gFMYJISMk5i6D1T0ZxwolDfpAP9JW3vcBXDVM2iw/exec"
-};
-
+<script>exec
+const CONFIG = { LOGO_URL: "", API_URL: "https://script.google.com/macros/s/AKfycbxhy2wxeorygo_nyN4DbAiz31w9trgC1gWTHe2RSRNsBFIMQIjDlvgiHIXFL28tM5pTrA/exec" };
 if (CONFIG.LOGO_URL) {
   const img = document.getElementById('logoImg');
   img.src = CONFIG.LOGO_URL;
@@ -81,7 +76,7 @@ if (CONFIG.LOGO_URL) {
   document.getElementById('logoText').style.display = 'none';
 }
 
-/* === LECTURA ROBUSTA DEL ID (evita rebote) === */
+/* === Lectura robusta del ID === */
 function getCursoId() {
   const p = new URLSearchParams(location.search);
   if (p.get('id')) return p.get('id');
@@ -93,11 +88,29 @@ const cursoId = getCursoId();
 if (!cursoId) {
   document.getElementById('loading').innerHTML = '<div style="padding:20px;text-align:center;">Error: No se recibió el ID del curso. <a href="index.html" style="color:#2563EB;">Volver al inicio</a></div>';
 } else {
-  loadCourse();
+  init();
+}
+
+const DEMO_COURSES = {
+  c1: { id:'c1', titulo:'Fundamentos de JavaScript', tutor:'Tutor Demo', precio:0, categoria:'Programación', nivel:'Principiante', rating:4.8, estudiantes:1240, descripcion:'Aprende JavaScript desde cero. Domina variables, funciones, objetos, DOM y crea tus primeros proyectos web funcionales.' },
+  c2: { id:'c2', titulo:'Diseño UI/UX Profesional', tutor:'Tutor Demo', precio:49, categoria:'Diseño', nivel:'Intermedio', rating:4.9, estudiantes:890, descripcion:'Domina las técnicas de diseño de interfaces modernas, prototipado, investigación de usuarios y sistemas de diseño.' },
+  c3: { id:'c3', titulo:'Marketing Digital', tutor:'Tutor Demo', precio:39, categoria:'Marketing', nivel:'Principiante', rating:4.7, estudiantes:2100, descripcion:'Aprende estrategias de marketing en redes sociales, SEO, SEM y email marketing.' },
+  c4: { id:'c4', titulo:'Python para Data Science', tutor:'Tutor Demo', precio:59, categoria:'Programación', nivel:'Avanzado', rating:4.9, estudiantes:1560, descripcion:'Análisis de datos con Python: pandas, numpy, matplotlib y machine learning básico.' },
+  c5: { id:'c5', titulo:'Fotografía Profesional', tutor:'Tutor Demo', precio:29, categoria:'Arte', nivel:'Principiante', rating:4.6, estudiantes:670, descripcion:'Domina tu cámara, composición, iluminación y edición fotográfica.' },
+  c6: { id:'c6', titulo:'Excel Avanzado', tutor:'Tutor Demo', precio:0, categoria:'Ofimática', nivel:'Intermedio', rating:4.5, estudiantes:3400, descripcion:'Fórmulas avanzadas, tablas dinámicas, macros y análisis de datos.' }
+};
+
+async function apiCall(action, data) {
+  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) return { ok:false };
+  try {
+    const body = new URLSearchParams({ action, ...data });
+    const res = await fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' });
+    return await res.json();
+  } catch(e) { return { ok:false, error:e.toString() }; }
 }
 
 function renderStars(rating) {
-  let r = parseFloat(rating) || 0;
+  const r = parseFloat(rating) || 0;
   let html = '';
   for (let i = 0; i < 5; i++) {
     const filled = i < Math.round(r);
@@ -106,16 +119,24 @@ function renderStars(rating) {
   return html;
 }
 
-const DEMO_COURSES = [
-  { id:'c1', titulo:'Fundamentos de JavaScript', tutor:'Tutor Demo', precio:0, categoria:'Programación', nivel:'Principiante', rating:4.8, estudiantes:1240, descripcion:'Aprende JavaScript desde cero. Domina variables, funciones, objetos, DOM y crea tus primeros proyectos web funcionales.' },
-  { id:'c2', titulo:'Diseño UI/UX Profesional', tutor:'Tutor Demo', precio:49, categoria:'Diseño', nivel:'Intermedio', rating:4.9, estudiantes:890, descripcion:'Domina las técnicas de diseño de interfaces modernas, prototipado, investigación de usuarios y sistemas de diseño.' },
-  { id:'c3', titulo:'Marketing Digital', tutor:'Tutor Demo', precio:39, categoria:'Marketing', nivel:'Principiante', rating:4.7, estudiantes:2100, descripcion:'Aprende estrategias de marketing en redes sociales, SEO, SEM y email marketing.' },
-  { id:'c4', titulo:'Python para Data Science', tutor:'Tutor Demo', precio:59, categoria:'Programación', nivel:'Avanzado', rating:4.9, estudiantes:1560, descripcion:'Análisis de datos con Python: pandas, numpy, matplotlib y machine learning básico.' },
-  { id:'c5', titulo:'Fotografía Profesional', tutor:'Tutor Demo', precio:29, categoria:'Arte', nivel:'Principiante', rating:4.6, estudiantes:670, descripcion:'Domina tu cámara, composición, iluminación y edición fotográfica.' },
-  { id:'c6', titulo:'Excel Avanzado', tutor:'Tutor Demo', precio:0, categoria:'Ofimática', nivel:'Intermedio', rating:4.5, estudiantes:3400, descripcion:'Fórmulas avanzadas, tablas dinámicas, macros y análisis de datos.' }
-];
+async function init() {
+  /* Sincronizar inscripciones desde el backend si existe */
+  const user = JSON.parse(localStorage.getItem('punke_user') || 'null');
+  if (user && !CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    try {
+      const r = await apiCall('getMyCourses', { usuarioId: user.id });
+      if (r.ok && r.cursos) {
+        const enr = r.cursos.map(c => ({
+          cursoId: c.cursoId, progreso: Number(c.progreso) || 0,
+          modulosCompletados: c.modulosCompletados || '',
+          evaluacion: c.evaluacion || '', aprobado: c.aprobado || 'no', fecha: c.fecha || ''
+        }));
+        localStorage.setItem('punke_insc_' + user.id, JSON.stringify(enr));
+      }
+    } catch(e) {}
+  }
 
-async function loadCourse() {
+  /* Cargar datos del curso */
   let curso = null;
   if (!CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
     try {
@@ -124,7 +145,11 @@ async function loadCourse() {
       if (data.ok) curso = data.curso;
     } catch(e) {}
   }
-  if (!curso) curso = DEMO_COURSES.find(c => c.id === cursoId);
+  if (!curso) {
+    // Buscar en localStorage (cursos creados en modo demo)
+    const localCourses = JSON.parse(localStorage.getItem('punke_courses') || '[]');
+    curso = localCourses.find(c => c.id === cursoId) || DEMO_COURSES[cursoId];
+  }
 
   if (!curso) {
     document.getElementById('loading').innerHTML = '<div style="padding:20px;text-align:center;">Curso no encontrado. <a href="index.html" style="color:#2563EB;">Volver al inicio</a></div>';
@@ -144,15 +169,17 @@ function renderCourse(c) {
 
   const modulos = [
     { n:'Módulo 1: Introducción', items:['Bienvenida al curso','Configuración del entorno','Conceptos básicos','Primer proyecto'] },
-    { n:'Módulo 2: Fundamentos', items:['Variables y tipos','Estructuras de control','Funciones','Ejercicios prácticos'] },
-    { n:'Módulo 3: Intermedio', items:['Objetos y clases','Manejo de errores','APIs','Proyecto integrador'] },
-    { n:'Módulo 4: Proyecto Final', items:['Diseño de la aplicación','Implementación','Testing','Entrega final'] }
+    { n:'Módulo 2: Fundamentos', items:['Variables y estructuras','Control de flujo','Funciones y modularidad','Ejercicios prácticos'] },
+    { n:'Módulo 3: Intermedio', items:['Objetos y clases','Manejo de errores','Trabajar con APIs','Proyecto integrador'] },
+    { n:'Módulo 4: Proyecto Final', items:['Diseño de la aplicación','Implementación','Pruebas y calidad','Entrega final'] }
   ];
+
+  const isEnr = isEnrolled();
 
   cont.innerHTML = `
     <section class="course-hero">
       <div class="container">
-        <a href="index.html" class="back-link" style="color:#cbd5e1;">← Catálogo</a>
+        <a href="index.html" class="back-link" style="color:#cbd5e1;">Catálogo</a>
         <div class="course-hero-inner">
           <div>
             <div style="font-size:12px;text-transform:uppercase;letter-spacing:2px;opacity:.8;margin-bottom:8px;">${c.categoria || 'General'} • ${c.nivel || 'Todos los niveles'}</div>
@@ -166,7 +193,7 @@ function renderCourse(c) {
           </div>
           <div class="course-sidebar">
             ${priceHtml}
-            <button class="btn btn-primary enroll-btn" id="ctaBtn" onclick="handleCTA()">Inscribirme ahora</button>
+            <button class="btn btn-primary enroll-btn" id="ctaBtn" onclick="handleCTA()">${isEnr ? 'Continuar curso' : 'Inscribirme ahora'}</button>
             <p style="font-size:13px;color:#6B7280;text-align:center;">Acceso de por vida • Certificado incluido</p>
             <div id="enrollMsg" style="margin-top:12px;"></div>
           </div>
@@ -178,7 +205,7 @@ function renderCourse(c) {
       <div class="course-main">
         <div>
           <h2 style="margin-bottom:20px;">Contenido del curso</h2>
-          <p style="color:#6B7280;margin-bottom:24px;">4 módulos • Evaluación final • Certificado al aprobar</p>
+          <p style="color:#6B7280;margin-bottom:24px;">4 módulos • 16 lecciones • Evaluación final • Certificado al aprobar</p>
           ${modulos.map((m, i) => `
             <div class="module-card">
               <div class="module-head" onclick="this.nextElementSibling.classList.toggle('open')">
@@ -197,7 +224,7 @@ function renderCourse(c) {
           <div class="info-card">
             <h3>Este curso incluye</h3>
             <ul class="info-list">
-              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21"/></svg> 24 horas de video</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21"/></svg> 16 lecciones en video</li>
               <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Material descargable</li>
               <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Acceso de por vida</li>
               <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Certificado al aprobar</li>
@@ -210,44 +237,6 @@ function renderCourse(c) {
   `;
 }
 
-async function enroll() {
-  const userStr = localStorage.getItem('punke_user');
-  if (!userStr) {
-    location.href = 'auth.html';
-    return;
-  }
-  const user = JSON.parse(userStr);
-  const msgBox = document.getElementById('enrollMsg');
-
-  let result;
-    if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
-    result = { ok:true, mensaje:'Inscripción registrada (modo demo)', estado:'activa' };
-}
-   else {
-    try {
-      const body = new URLSearchParams({ action:'enroll', usuarioId: user.id, cursoId });
-      const res = await fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' });
-      result = await res.json();
-    } catch(e) { result = { ok:false, error:e.toString() }; }
-  }
-
-  if (result.ok) {
-    if (result.estado === 'pendiente') {
-      msgBox.innerHTML = '<div class="alert alert-warning">Pago pendiente. Un administrador aprobará tu acceso pronto.</div>';
-    } else {
-      msgBox.innerHTML = `<div class="alert alert-success">
-  ¡Inscripción exitosa! 
-  <a href="learn.html?id=${cursoId}" style="color:#065F46;text-decoration:underline;font-weight:600;">Comenzar curso ahora →</a>
-  <br><a href="student.html" style="color:#065F46;text-decoration:underline;font-size:12px;">o ir a mis cursos</a>
-</div>`;
-    }
-  } else {
-    msgBox.innerHTML = `<div class="alert alert-warning">${result.error || 'Error al inscribirse'}</div>`;
-  }
-}
-
-
-/* Detecta si el usuario ya está inscrito y muestra el CTA correcto */
 function isEnrolled() {
   const u = localStorage.getItem('punke_user');
   if (!u) return false;
@@ -264,15 +253,42 @@ function handleCTA() {
   }
 }
 
-/* Actualiza el botón al cargar la página */
-setTimeout(() => {
-  if (isEnrolled()) {
-    const btn = document.getElementById('ctaBtn');
-    if (btn) btn.textContent = 'Continuar curso';
+async function enroll() {
+  const userStr = localStorage.getItem('punke_user');
+  if (!userStr) { location.href = 'auth.html'; return; }
+  const user = JSON.parse(userStr);
+  const msgBox = document.getElementById('enrollMsg');
+
+  let result;
+  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    const enr = JSON.parse(localStorage.getItem('punke_insc_' + user.id) || '[]');
+    if (!enr.find(x => x.cursoId === cursoId)) {
+      enr.push({ cursoId, progreso:0, modulosCompletados:'', evaluacion:'', aprobado:'no', fecha: new Date().toISOString() });
+      localStorage.setItem('punke_insc_' + user.id, JSON.stringify(enr));
+    }
+    result = { ok:true, mensaje:'Inscripción registrada', estado:'activa' };
+  } else {
+    result = await apiCall('enroll', { usuarioId: user.id, cursoId });
+    if (result.ok && result.estado !== 'pendiente') {
+      const enr = JSON.parse(localStorage.getItem('punke_insc_' + user.id) || '[]');
+      if (!enr.find(x => x.cursoId === cursoId)) {
+        enr.push({ cursoId, progreso:0, modulosCompletados:'', evaluacion:'', aprobado:'no', fecha: new Date().toISOString() });
+        localStorage.setItem('punke_insc_' + user.id, JSON.stringify(enr));
+      }
+    }
   }
-}, 500);
 
-
+  if (result.ok) {
+    if (result.estado === 'pendiente') {
+      msgBox.innerHTML = '<div class="alert alert-warning">Pago pendiente. Un administrador aprobará tu acceso pronto.</div>';
+    } else {
+      msgBox.innerHTML = `<div class="alert alert-success">¡Inscripción exitosa! <a href="learn.html?id=${cursoId}" style="color:#065F46;text-decoration:underline;font-weight:600;">Comenzar curso ahora</a></div>`;
+      document.getElementById('ctaBtn').textContent = 'Continuar curso';
+    }
+  } else {
+    msgBox.innerHTML = `<div class="alert alert-warning">${result.error || 'Error al inscribirse'}</div>`;
+  }
+}
 </script>
 </body>
 </html>

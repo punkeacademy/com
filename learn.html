@@ -22,9 +22,7 @@ a{color:inherit;text-decoration:none;}
 .btn-outline{background:#fff;border:1px solid var(--border);color:var(--text);}
 .btn-outline:hover{background:var(--bg);}
 .btn:disabled{opacity:.55;cursor:not-allowed;}
-
 .layout{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 60px);}
-
 .lesson-sidebar{background:#fff;border-right:1px solid var(--border);height:calc(100vh - 60px);overflow-y:auto;position:sticky;top:60px;}
 .progress-top{padding:20px;border-bottom:1px solid var(--border);}
 .progress-top .label{font-size:12px;color:var(--gray);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
@@ -45,7 +43,6 @@ a{color:inherit;text-decoration:none;}
 .eval-item.locked{color:#9CA3AF;background:#F9FAFB;cursor:not-allowed;}
 .eval-item.passed{color:#065F46;background:#D1FAE5;}
 .eval-item svg{width:16px;height:16px;flex-shrink:0;}
-
 .lesson-main{padding:40px;max-width:900px;}
 .lesson-main h1{font-size:32px;margin-bottom:12px;}
 .lesson-main h2{font-size:24px;margin-bottom:16px;}
@@ -58,7 +55,6 @@ a{color:inherit;text-decoration:none;}
 .video-placeholder svg{width:72px;height:72px;margin-bottom:12px;opacity:.9;}
 .video-placeholder p{font-size:14px;opacity:.8;color:#fff;}
 .lesson-actions{display:flex;justify-content:space-between;align-items:center;margin-top:32px;padding-top:24px;border-top:1px solid var(--border);gap:12px;flex-wrap:wrap;}
-
 .eval-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:32px;}
 .eval-q{margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--border);}
 .eval-q:last-child{border-bottom:none;padding-bottom:0;margin-bottom:0;}
@@ -67,7 +63,6 @@ a{color:inherit;text-decoration:none;}
 .eval-opt:hover{border-color:var(--blue);background:#F8FAFF;}
 .eval-opt input{margin-right:10px;}
 .eval-opt.selected{border-color:var(--blue);background:#EFF6FF;font-weight:500;}
-
 .result-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:40px;text-align:center;}
 .result-icon{width:80px;height:80px;margin:0 auto 20px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
 .result-icon.success{background:#D1FAE5;color:#065F46;}
@@ -81,7 +76,6 @@ a{color:inherit;text-decoration:none;}
 .rating-stars{display:flex;justify-content:center;gap:6px;}
 .rating-stars svg{width:36px;height:36px;color:#E5E7EB;cursor:pointer;transition:all .15s;}
 .rating-stars svg.active{color:#F59E0B;transform:scale(1.08);}
-
 .loading-box{padding:80px 20px;text-align:center;color:var(--gray);}
 @media(max-width:900px){
   .layout{grid-template-columns:1fr;}
@@ -96,7 +90,7 @@ a{color:inherit;text-decoration:none;}
 
 <header class="header">
   <a href="index.html" class="logo">
-    <img id="logoImg" src="https://static.wixstatic.com/media/1580a1_49c5e261837d47559bffdca0f03228c4~mv2.png/v1/fill/w_117,h_87,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo_edited.png" alt="Punke" style="display:none;">
+    <img id="logoImg" src="" alt="Punke" style="display:none;">
     <span id="logoText">Punke</span>
   </a>
   <div class="header-info">
@@ -119,10 +113,7 @@ a{color:inherit;text-decoration:none;}
 </div>
 
 <script>
-const CONFIG = {
-  LOGO_URL: "",
-  API_URL: "https://script.google.com/macros/s/AKfycbwdHunadQi1nr-TvGoXviCqCuzET8gFMYJISMk5i6D1T0ZxwolDfpAP9JW3vcBXDVM2iw/exec"
-};
+const CONFIG = { LOGO_URL: "", API_URL: "https://script.google.com/macros/s/AKfycbxhy2wxeorygo_nyN4DbAiz31w9trgC1gWTHe2RSRNsBFIMQIjDlvgiHIXFL28tM5pTrA/exec" };
 if (CONFIG.LOGO_URL) {
   const img = document.getElementById('logoImg');
   img.src = CONFIG.LOGO_URL;
@@ -145,10 +136,7 @@ if (!cursoId) {
 }
 
 const userStr = localStorage.getItem('punke_user');
-if (!userStr) {
-  location.href = 'auth.html';
-  throw new Error('No user');
-}
+if (!userStr) { location.href = 'auth.html'; throw new Error('No user'); }
 const user = JSON.parse(userStr);
 
 const DEMO_COURSES = {
@@ -160,7 +148,6 @@ const DEMO_COURSES = {
   c6: { id:'c6', titulo:'Excel Avanzado' }
 };
 
-/* ==== Estructura fija: 4 módulos × 4 lecciones ==== */
 function buildContent(title, intro, objectives) {
   return `
     <div class="lesson-breadcrumb">Lección</div>
@@ -186,7 +173,7 @@ function buildModules() {
   return [
     { id:'m1', title:'Módulo 1: Introducción', lessons:[
       { id:'m1-l1', title:'Bienvenida al curso', content: buildContent('Bienvenida al curso', 'En esta primera lección conocerás los objetivos del curso, la metodología y cómo aprovechar al máximo cada módulo.', ['Entender la estructura del curso','Configurar tu entorno de trabajo','Conocer al instructor']) },
-      { id:'m1-l2', title:'Configuración del entorno', content: buildContent('Configuración del entorno', 'Vamos a preparar todas las herramientas que necesitarás durante el curso. Sigue paso a paso las indicaciones.', ['Instalar el software necesario','Configurar tu editor','Verificar la instalación']) },
+      { id:'m1-l2', title:'Configuración del entorno', content: buildContent('Configuración del entorno', 'Vamos a preparar todas las herramientas que necesitarás durante el curso.', ['Instalar el software necesario','Configurar tu editor','Verificar la instalación']) },
       { id:'m1-l3', title:'Conceptos básicos', content: buildContent('Conceptos básicos', 'Antes de empezar a crear es fundamental entender los conceptos fundamentales que usaremos durante todo el curso.', ['Comprender la terminología','Identificar elementos clave','Aplicar en ejemplos']) },
       { id:'m1-l4', title:'Primer proyecto', content: buildContent('Primer proyecto', 'Vamos a crear tu primer proyecto desde cero. Aplicarás lo aprendido en un caso real y tangible.', ['Crear la estructura','Implementar lo básico','Verificar el resultado']) }
     ]},
@@ -206,7 +193,7 @@ function buildModules() {
       { id:'m4-l1', title:'Diseño de la aplicación', content: buildContent('Diseño de la aplicación', 'Planificaremos el proyecto final, definiendo alcance, objetivos y estructura.', ['Definir el alcance','Diseñar la interfaz','Planificar tareas']) },
       { id:'m4-l2', title:'Implementación', content: buildContent('Implementación', 'Manos a la obra: construiremos paso a paso la aplicación final.', ['Escribir el código','Integrar componentes','Aplicar mejoras']) },
       { id:'m4-l3', title:'Pruebas y calidad', content: buildContent('Pruebas y calidad', 'Verificaremos que todo funciona correctamente y cumple los estándares de calidad.', ['Aplicar pruebas','Validar escenarios','Corregir problemas']) },
-      { id:'m4-l4', title:'Entrega final', content: buildContent('Entrega final', 'Prepárate para presentar y publicar tu proyecto. ¡Estás a un paso de completar el curso!', ['Preparar el despliegue','Documentar el proyecto','Presentar el resultado']) }
+      { id:'m4-l4', title:'Entrega final', content: buildContent('Entrega final', 'Prepárate para presentar y publicar tu proyecto.', ['Preparar el despliegue','Documentar el proyecto','Presentar el resultado']) }
     ]}
   ];
 }
@@ -215,7 +202,6 @@ const MODULES = buildModules();
 const ALL_LESSONS = MODULES.flatMap(m => m.lessons);
 const TOTAL = ALL_LESSONS.length;
 
-/* Evaluación: correctas = [1,2,0,3,1] (coincide con el backend) */
 const QUIZ = [
   { q:'¿Qué significa HTML?', options:['Home Tool Markup Language','HyperText Markup Language','High Tech Modern Language','Hyperlink Machine Language'], correct:1 },
   { q:'¿Cuál de estos es un lenguaje de programación?', options:['HTML','CSS','JavaScript','HTTP'], correct:2 },
@@ -224,7 +210,6 @@ const QUIZ = [
   { q:'¿Qué es un algoritmo?', options:['Un tipo de hardware','Una secuencia de pasos para resolver un problema','Un lenguaje de programación','Un tipo de archivo'], correct:1 }
 ];
 
-/* ===== Estado ===== */
 let currentLessonId = null;
 let completed = new Set();
 let evalScore = null;
@@ -234,7 +219,58 @@ let ratingValue = 0;
 const inscKey = 'punke_insc_' + user.id;
 const ratingKey = 'punke_rating_' + user.id + '_' + cursoId;
 
-function loadState() {
+function saveState() {
+  const enr = JSON.parse(localStorage.getItem(inscKey) || '[]');
+  const idx = enr.findIndex(x => x.cursoId === cursoId);
+  const progress = Math.round((completed.size / TOTAL) * 100);
+  const entry = {
+    cursoId, progreso: progress,
+    modulosCompletados: Array.from(completed).join(','),
+    evaluacion: evalScore || '', aprobado: approved ? 'si' : 'no',
+    fecha: new Date().toISOString()
+  };
+  if (idx >= 0) enr[idx] = { ...enr[idx], ...entry };
+  else enr.push(entry);
+  localStorage.setItem(inscKey, JSON.stringify(enr));
+
+  if (!CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    const body = new URLSearchParams({
+      action:'updateProgress', usuarioId:user.id, cursoId,
+      progreso: progress, modulosCompletados: entry.modulosCompletados
+    });
+    fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' }).catch(()=>{});
+  }
+}
+
+async function loadState() {
+  // Sincronizar con el backend primero
+  if (!CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    try {
+      const body = new URLSearchParams({ action:'getMyCourses', usuarioId: user.id });
+      const res = await fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' });
+      const r = await res.json();
+      if (r.ok && r.cursos) {
+        const item = r.cursos.find(x => x.cursoId === cursoId);
+        if (item) {
+          (item.modulosCompletados || '').split(',').filter(Boolean).forEach(id => completed.add(id));
+          if (item.evaluacion) evalScore = Number(item.evaluacion);
+          approved = item.aprobado === 'si';
+          // Guardar en localStorage para tener consistencia
+          const enr = r.cursos.map(c => ({
+            cursoId: c.cursoId, progreso: Number(c.progreso) || 0,
+            modulosCompletados: c.modulosCompletados || '',
+            evaluacion: c.evaluacion || '', aprobado: c.aprobado || 'no', fecha: c.fecha || ''
+          }));
+          localStorage.setItem(inscKey, JSON.stringify(enr));
+          const r2 = localStorage.getItem(ratingKey);
+          if (r2) ratingValue = Number(r2);
+          return;
+        }
+      }
+    } catch(e) {}
+  }
+
+  // Fallback a localStorage
   const enr = JSON.parse(localStorage.getItem(inscKey) || '[]');
   const item = enr.find(x => x.cursoId === cursoId);
   if (item) {
@@ -246,35 +282,6 @@ function loadState() {
   if (r) ratingValue = Number(r);
 }
 
-function saveState() {
-  const enr = JSON.parse(localStorage.getItem(inscKey) || '[]');
-  const idx = enr.findIndex(x => x.cursoId === cursoId);
-  const progress = Math.round((completed.size / TOTAL) * 100);
-  const entry = {
-    cursoId,
-    progreso: progress,
-    modulosCompletados: Array.from(completed).join(','),
-    evaluacion: evalScore || '',
-    aprobado: approved ? 'si' : 'no',
-    fecha: new Date().toISOString()
-  };
-  if (idx >= 0) enr[idx] = { ...enr[idx], ...entry };
-  else enr.push(entry);
-  localStorage.setItem(inscKey, JSON.stringify(enr));
-
-  // Sincronizar con backend si existe
-  if (!CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
-    const body = new URLSearchParams({
-      action:'updateProgress',
-      usuarioId:user.id,
-      cursoId,
-      progreso: progress,
-      modulosCompletados: entry.modulosCompletados
-    });
-    fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' }).catch(()=>{});
-  }
-}
-
 async function loadCourseInfo() {
   let curso = null;
   if (!CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
@@ -284,7 +291,10 @@ async function loadCourseInfo() {
       if (data.ok) curso = data.curso;
     } catch(e) {}
   }
-  if (!curso) curso = DEMO_COURSES[cursoId];
+  if (!curso) {
+    const localCourses = JSON.parse(localStorage.getItem('punke_courses') || '[]');
+    curso = localCourses.find(c => c.id === cursoId) || DEMO_COURSES[cursoId];
+  }
   if (!curso) {
     document.getElementById('loading').innerHTML = '<div style="padding:20px;text-align:center;">Curso no encontrado. <a href="student.html" style="color:#2563EB;">Volver</a></div>';
     return;
@@ -302,9 +312,7 @@ function renderMenu() {
   const evalUnlocked = completed.size === TOTAL;
   let html = '';
   MODULES.forEach(m => {
-    html += `<li class="module-item">
-      <div class="module-head">${m.title}</div>
-      <ul class="lessons-list">`;
+    html += `<li class="module-item"><div class="module-head">${m.title}</div><ul class="lessons-list">`;
     m.lessons.forEach(l => {
       const done = completed.has(l.id);
       const active = l.id === currentLessonId;
@@ -326,7 +334,6 @@ function renderMenu() {
       ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>'
       : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>');
   html += `<li class="eval-item ${evalClass}" onclick="${evalUnlocked ? 'startEval()' : ''}">${evalIcon}<span>${evalLabel}</span></li>`;
-
   menu.innerHTML = html;
 
   const progress = Math.round((completed.size / TOTAL) * 100);
@@ -347,12 +354,12 @@ function openLesson(lessonId) {
   main.innerHTML = `
     ${lesson.content}
     <div class="lesson-actions">
-      <div>${prev ? `<button class="btn btn-outline" onclick="openLesson('${prev.id}')">← Anterior</button>` : ''}</div>
+      <div>${prev ? `<button class="btn btn-outline" onclick="openLesson('${prev.id}')">Anterior</button>` : ''}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         ${done
           ? '<button class="btn btn-outline" disabled style="color:#10B981;border-color:#10B981;">Completada</button>'
           : '<button class="btn btn-primary" onclick="completeLesson()">Marcar como completada</button>'}
-        ${next ? `<button class="btn btn-outline" onclick="openLesson('${next.id}')">Siguiente →</button>` : ''}
+        ${next ? `<button class="btn btn-outline" onclick="openLesson('${next.id}')">Siguiente</button>` : ''}
       </div>
     </div>
   `;
@@ -366,17 +373,14 @@ function completeLesson() {
   saveState();
   renderMenu();
   const idx = ALL_LESSONS.findIndex(l => l.id === currentLessonId);
-  if (idx < ALL_LESSONS.length - 1) {
-    openLesson(ALL_LESSONS[idx+1].id);
-  } else {
-    openLesson(currentLessonId);
-  }
+  if (idx < ALL_LESSONS.length - 1) openLesson(ALL_LESSONS[idx+1].id);
+  else openLesson(currentLessonId);
 }
 
 function startEval() {
   if (completed.size < TOTAL) return;
-  const main = document.getElementById('lessonMain');
   if (approved) { renderResult(); return; }
+  const main = document.getElementById('lessonMain');
   main.innerHTML = `
     <div class="lesson-breadcrumb">Evaluación final</div>
     <h1>Evaluación final</h1>
@@ -423,9 +427,7 @@ function submitEval() {
 
   if (!CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
     const body = new URLSearchParams({
-      action:'submitEvaluation',
-      usuarioId:user.id,
-      cursoId,
+      action:'submitEvaluation', usuarioId:user.id, cursoId,
       respuestas: answers.join(',')
     });
     fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' }).catch(()=>{});
@@ -452,7 +454,6 @@ function renderResult() {
       <p>${approved
         ? 'Has completado exitosamente el curso. Tu constancia será enviada por el administrador a tu correo.'
         : 'Necesitas al menos 80% para aprobar. Puedes volver a intentarlo.'}</p>
-
       ${approved ? `
         <div class="rating-widget">
           <p>¿Cómo calificarías a tu tutor?</p>
@@ -482,18 +483,15 @@ function rateTutor(n) {
   localStorage.setItem(ratingKey, String(n));
   renderResult();
   if (!CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
-    const body = new URLSearchParams({
-      action:'rateTutor',
-      usuarioId:user.id,
-      cursoId,
-      estrellas:n
-    });
+    const body = new URLSearchParams({ action:'rateTutor', usuarioId:user.id, cursoId, estrellas:n });
     fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' }).catch(()=>{});
   }
 }
 
-loadState();
-loadCourseInfo();
+(async function init() {
+  await loadState();
+  await loadCourseInfo();
+})();
 </script>
 </body>
 </html>

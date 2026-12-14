@@ -32,7 +32,7 @@ a{color:inherit;text-decoration:none;}
 .msg.success{background:#D1FAE5;color:#065F46;display:block;}
 .back-link{display:inline-block;margin-bottom:16px;color:var(--gray);font-size:14px;}
 .back-link:hover{color:var(--blue);}
-.role-hint{font-size:12px;color:var(--gray);margin-top:4px;}
+.role-hint{font-size:12px;color:var(--gray);margin-top:4px;text-align:center;}
 </style>
 </head>
 <body>
@@ -47,12 +47,11 @@ a{color:inherit;text-decoration:none;}
 
 <div class="auth-wrap">
   <div class="auth-card">
-    <a href="index.html" class="back-link">← Volver al inicio</a>
+    <a href="index.html" class="back-link">Volver al inicio</a>
     <div class="auth-tabs">
       <div class="auth-tab active" data-tab="login">Iniciar sesión</div>
       <div class="auth-tab" data-tab="register">Registrarse</div>
     </div>
-
     <div id="msg" class="msg"></div>
 
     <form id="loginForm">
@@ -65,7 +64,7 @@ a{color:inherit;text-decoration:none;}
         <input type="password" id="loginPassword" required placeholder="••••••••">
       </div>
       <button type="submit" class="btn btn-primary">Iniciar sesión</button>
-      <p class="role-hint" style="margin-top:16px;text-align:center;">Admin demo: admin1@punke.com / admin123</p>
+      <p class="role-hint" style="margin-top:16px;">Admin demo: admin1@punke.com / admin123</p>
     </form>
 
     <form id="registerForm" style="display:none;">
@@ -94,11 +93,7 @@ a{color:inherit;text-decoration:none;}
 </div>
 
 <script>
-const CONFIG = {
-  LOGO_URL: "https://static.wixstatic.com/media/1580a1_49c5e261837d47559bffdca0f03228c4~mv2.png/v1/fill/w_117,h_87,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo_edited.png",
-  API_URL: "https://script.google.com/macros/s/AKfycbwdHunadQi1nr-TvGoXviCqCuzET8gFMYJISMk5i6D1T0ZxwolDfpAP9JW3vcBXDVM2iw/exec"
-};
-
+const CONFIG = { LOGO_URL: "", API_URL: "https://script.google.com/macros/s/AKfycbxhy2wxeorygo_nyN4DbAiz31w9trgC1gWTHe2RSRNsBFIMQIjDlvgiHIXFL28tM5pTrA/exec" };
 if (CONFIG.LOGO_URL) {
   const img = document.getElementById('logoImg');
   img.src = CONFIG.LOGO_URL;
@@ -116,29 +111,26 @@ tabs.forEach(t => t.addEventListener('click', () => {
   hideMsg();
 }));
 
-if (location.hash === '#register') {
-  document.querySelector('[data-tab="register"]').click();
-}
+if (location.hash === '#register') document.querySelector('[data-tab="register"]').click();
 
 function showMsg(text, type) {
   const m = document.getElementById('msg');
   m.className = 'msg ' + type;
   m.textContent = text;
 }
-function hideMsg() {
-  document.getElementById('msg').className = 'msg';
-}
+function hideMsg() { document.getElementById('msg').className = 'msg'; }
 
 async function apiCall(action, data) {
-  const url = CONFIG.API_URL;
-  if (!url || url.includes('TU_DEPLOYMENT_ID')) {
-    // Modo demo local
+  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
     const demoUsers = JSON.parse(localStorage.getItem('punke_demo_users') || '[]');
     if (action === 'login') {
       const u = demoUsers.find(x => x.email === data.email && x.password === data.password);
       if (u) return { ok:true, token:'demo', user:{ id:u.id, nombre:u.nombre, email:u.email, rol:u.rol } };
       if (data.email === 'admin1@punke.com' && data.password === 'admin123') {
         return { ok:true, token:'demo', user:{ id:'u_admin1', nombre:'Admin Uno', email:'admin1@punke.com', rol:'admin' } };
+      }
+      if (data.email === 'admin2@punke.com' && data.password === 'admin123') {
+        return { ok:true, token:'demo', user:{ id:'u_admin2', nombre:'Admin Dos', email:'admin2@punke.com', rol:'admin' } };
       }
       return { ok:false, error:'Credenciales inválidas' };
     }
@@ -153,7 +145,7 @@ async function apiCall(action, data) {
   }
   try {
     const body = new URLSearchParams({ action, ...data });
-    const res = await fetch(url, { method:'POST', body, redirect:'follow' });
+    const res = await fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' });
     return await res.json();
   } catch(e) { return { ok:false, error:e.toString() }; }
 }
@@ -168,10 +160,9 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
     localStorage.setItem('punke_user', JSON.stringify(r.user));
     localStorage.setItem('punke_token', r.token || '');
     showMsg('Sesión iniciada. Redirigiendo...', 'success');
-    const rol = r.user.rol;
     setTimeout(() => {
-      if (rol === 'admin') location.href = 'admin.html';
-      else if (rol === 'tutor') location.href = 'tutor.html';
+      if (r.user.rol === 'admin') location.href = 'admin.html';
+      else if (r.user.rol === 'tutor') location.href = 'tutor.html';
       else location.href = 'student.html';
     }, 600);
   } else {

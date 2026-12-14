@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Punke - Aprende sin límites</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--blue:#2563EB;--blue-dark:#1E40AF;--gray:#6B7280;--bg:#F7F9FA;--border:#E5E7EB;--text:#111827;}
@@ -13,8 +12,6 @@ body{font-family:'Inter',sans-serif;color:var(--text);background:#fff;line-heigh
 h1,h2,h3,.serif{font-family:'Lora',serif;}
 a{color:inherit;text-decoration:none;}
 .container{max-width:1200px;margin:0 auto;padding:0 24px;}
-
-/* Header */
 .header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--border);z-index:100;padding:14px 0;}
 .header-inner{display:flex;align-items:center;gap:24px;justify-content:space-between;}
 .logo{display:flex;align-items:center;gap:8px;font-family:'Lora',serif;font-size:22px;font-weight:700;color:var(--blue);}
@@ -31,8 +28,6 @@ a{color:inherit;text-decoration:none;}
 .btn-outline{background:#fff;color:var(--text);border:1px solid var(--text);}
 .btn-outline:hover{background:var(--bg);}
 .lang-select{background:transparent;border:1px solid var(--border);padding:6px 10px;border-radius:6px;font-family:inherit;font-size:13px;cursor:pointer;}
-
-/* Hero */
 .hero{background:linear-gradient(135deg,#EFF6FF 0%,#DBEAFE 100%);padding:80px 0;}
 .hero-inner{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;}
 .hero h1{font-size:48px;line-height:1.15;margin-bottom:20px;color:#0F172A;}
@@ -40,8 +35,6 @@ a{color:inherit;text-decoration:none;}
 .hero-actions{display:flex;gap:12px;}
 .hero-illustration{background:#fff;border-radius:16px;padding:32px;box-shadow:0 20px 50px rgba(37,99,235,0.15);}
 .hero-illustration svg{width:100%;height:auto;}
-
-/* Categories */
 .categories{padding:60px 0;}
 .section-title{font-size:32px;margin-bottom:8px;}
 .section-sub{color:var(--gray);margin-bottom:32px;}
@@ -50,8 +43,6 @@ a{color:inherit;text-decoration:none;}
 .cat-card:hover{border-color:var(--blue);transform:translateY(-4px);box-shadow:0 8px 24px rgba(37,99,235,0.1);}
 .cat-card svg{width:32px;height:32px;color:var(--blue);margin-bottom:12px;}
 .cat-card h4{font-size:15px;font-weight:600;}
-
-/* Courses */
 .courses{padding:40px 0 80px;background:var(--bg);}
 .courses-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;}
 .course-card{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;}
@@ -67,17 +58,14 @@ a{color:inherit;text-decoration:none;}
 .course-footer{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:12px;border-top:1px solid var(--border);}
 .course-price{font-family:'Lora',serif;font-size:18px;font-weight:700;color:var(--blue);}
 .course-price.free{color:#10B981;}
-
-/* Footer */
 .footer{background:#0F172A;color:#94A3B8;padding:60px 0 24px;}
 .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px;}
-.footer h4{color:#fff;margin-bottom:16px;font-size:15px;font-family:'Inter',sans-serif;font-weight:600;}
+.footer h4{color:#fff;margin-bottom:16px;font-size:15px;font-weight:600;}
 .footer ul{list-style:none;}
 .footer ul li{margin-bottom:10px;font-size:14px;}
 .footer ul li a:hover{color:#fff;}
 .footer-bottom{border-top:1px solid #1E293B;padding-top:24px;font-size:13px;text-align:center;}
 .footer-logo{font-family:'Lora',serif;font-size:24px;color:#fff;margin-bottom:12px;font-weight:700;}
-
 @media(max-width:768px){
   .hero-inner{grid-template-columns:1fr;}
   .hero h1{font-size:36px;}
@@ -100,15 +88,15 @@ a{color:inherit;text-decoration:none;}
       <input type="text" placeholder="¿Qué quieres aprender hoy?" id="searchInput">
     </div>
     <nav class="nav-links">
-      <a href="instructors.html" data-i18n="nav.instructors">Instructores</a>
-      <a href="about.html" data-i18n="nav.about">Nosotros</a>
-      <a href="help.html" data-i18n="nav.help">Ayuda</a>
+      <a href="instructors.html">Instructores</a>
+      <a href="about.html">Nosotros</a>
+      <a href="help.html">Ayuda</a>
       <select class="lang-select" id="langSelect">
         <option value="es">ES</option>
         <option value="en">EN</option>
       </select>
-      <a href="auth.html" class="btn btn-outline" data-i18n="nav.login">Iniciar sesión</a>
-      <a href="auth.html#register" class="btn btn-primary" data-i18n="nav.register">Registrarse</a>
+      <a href="auth.html" class="btn btn-outline" id="loginBtn">Iniciar sesión</a>
+      <a href="auth.html#register" class="btn btn-primary" id="registerBtn">Registrarse</a>
     </nav>
   </div>
 </header>
@@ -116,11 +104,11 @@ a{color:inherit;text-decoration:none;}
 <section class="hero">
   <div class="container hero-inner">
     <div>
-      <h1 data-i18n="hero.title">Aprende sin límites. Crece sin fronteras.</h1>
-      <p data-i18n="hero.sub">Descubre cursos de clase mundial, aprende a tu ritmo y obtén certificados reconocidos. Todo desde una plataforma diseñada para ti.</p>
+      <h1>Aprende sin límites. Crece sin fronteras.</h1>
+      <p>Descubre cursos de clase mundial, aprende a tu ritmo y obtén certificados reconocidos.</p>
       <div class="hero-actions">
-        <a href="#cursos" class="btn btn-primary" style="padding:14px 28px;font-size:15px;" data-i18n="hero.explore">Explorar cursos</a>
-        <a href="auth.html#register" class="btn btn-outline" style="padding:14px 28px;font-size:15px;" data-i18n="hero.join">Ser instructor</a>
+        <a href="#cursos" class="btn btn-primary" style="padding:14px 28px;font-size:15px;">Explorar cursos</a>
+        <a href="auth.html#register" class="btn btn-outline" style="padding:14px 28px;font-size:15px;">Ser instructor</a>
       </div>
     </div>
     <div class="hero-illustration">
@@ -140,15 +128,15 @@ a{color:inherit;text-decoration:none;}
 </section>
 
 <section class="categories container">
-  <h2 class="section-title" data-i18n="cat.title">Categorías</h2>
-  <p class="section-sub" data-i18n="cat.sub">Explora las áreas de conocimiento más demandadas.</p>
+  <h2 class="section-title">Categorías</h2>
+  <p class="section-sub">Explora las áreas de conocimiento más demandadas.</p>
   <div class="cat-grid" id="catGrid"></div>
 </section>
 
 <section class="courses" id="cursos">
   <div class="container">
-    <h2 class="section-title" data-i18n="courses.title">Cursos destacados</h2>
-    <p class="section-sub" data-i18n="courses.sub">Aprende de los mejores profesionales del sector.</p>
+    <h2 class="section-title">Cursos destacados</h2>
+    <p class="section-sub">Aprende de los mejores profesionales del sector.</p>
     <div class="courses-grid" id="coursesGrid">
       <div style="padding:40px;text-align:center;grid-column:1/-1;color:var(--gray);">Cargando cursos...</div>
     </div>
@@ -163,7 +151,7 @@ a{color:inherit;text-decoration:none;}
         <p style="font-size:14px;max-width:280px;">La plataforma de aprendizaje en línea que impulsa tu futuro profesional.</p>
       </div>
       <div>
-        <h4 data-i18n="footer.platform">Plataforma</h4>
+        <h4>Plataforma</h4>
         <ul>
           <li><a href="index.html#cursos">Cursos</a></li>
           <li><a href="instructors.html">Instructores</a></li>
@@ -171,7 +159,7 @@ a{color:inherit;text-decoration:none;}
         </ul>
       </div>
       <div>
-        <h4 data-i18n="footer.support">Soporte</h4>
+        <h4>Soporte</h4>
         <ul>
           <li><a href="help.html">Centro de ayuda</a></li>
           <li><a href="legal.html">Términos y condiciones</a></li>
@@ -179,7 +167,7 @@ a{color:inherit;text-decoration:none;}
         </ul>
       </div>
       <div>
-        <h4 data-i18n="footer.contact">Contacto</h4>
+        <h4>Contacto</h4>
         <ul>
           <li>soporte@punke.com</li>
           <li>+1 800 PUNKE</li>
@@ -192,10 +180,9 @@ a{color:inherit;text-decoration:none;}
 
 <script>
 const CONFIG = {
-  LOGO_URL: "https://static.wixstatic.com/media/1580a1_49c5e261837d47559bffdca0f03228c4~mv2.png/v1/fill/w_117,h_87,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/logo_edited.png",
-  API_URL: "https://script.google.com/macros/s/AKfycbwdHunadQi1nr-TvGoXviCqCuzET8gFMYJISMk5i6D1T0ZxwolDfpAP9JW3vcBXDVM2iw/exec"
+  LOGO_URL: "",
+  API_URL: "https://script.google.com/macros/s/AKfycbxhy2wxeorygo_nyN4DbAiz31w9trgC1gWTHe2RSRNsBFIMQIjDlvgiHIXFL28tM5pTrA/exec"
 };
-
 if (CONFIG.LOGO_URL) {
   const img = document.getElementById('logoImg');
   img.src = CONFIG.LOGO_URL;
@@ -203,44 +190,22 @@ if (CONFIG.LOGO_URL) {
   document.getElementById('logoText').style.display = 'none';
 }
 
-const I18N = {
-  es: {
-    'nav.instructors':'Instructores','nav.about':'Nosotros','nav.help':'Ayuda','nav.login':'Iniciar sesión','nav.register':'Registrarse',
-    'hero.title':'Aprende sin límites. Crece sin fronteras.',
-    'hero.sub':'Descubre cursos de clase mundial, aprende a tu ritmo y obtén tú certificados de constancias. Todo desde una plataforma diseñada para ti.',
-    'hero.explore':'Explorar cursos','hero.join':'Ser instructor',
-    'cat.title':'Categorías','cat.sub':'Explora las áreas de conocimiento más demandadas.',
-    'courses.title':'Cursos destacados','courses.sub':'Aprende de los mejores profesionales del sector.',
-    'footer.platform':'Plataforma','footer.support':'Soporte','footer.contact':'Contacto'
-  },
-  en: {
-    'nav.instructors':'Instructors','nav.about':'About','nav.help':'Help','nav.login':'Sign in','nav.register':'Sign up',
-    'hero.title':'Learn without limits. Grow without borders.',
-    'hero.sub':'Discover world-class courses, learn at your pace and get recognized certificates. All in one platform.',
-    'hero.explore':'Explore courses','hero.join':'Become an instructor',
-    'cat.title':'Categories','cat.sub':'Explore the most in-demand knowledge areas.',
-    'courses.title':'Featured courses','courses.sub':'Learn from top industry professionals.',
-    'footer.platform':'Platform','footer.support':'Support','footer.contact':'Contact'
-  }
-};
-
-let currentLang = localStorage.getItem('punke_lang') || 'es';
-
-function applyLang() {
-  document.documentElement.lang = currentLang;
-  document.querySelectorAll('[data-i18n]').forEach(el => {
-    const key = el.getAttribute('data-i18n');
-    if (I18N[currentLang] && I18N[currentLang][key]) el.textContent = I18N[currentLang][key];
-  });
+/* Si el usuario está logueado, adaptar header */
+const loggedUser = JSON.parse(localStorage.getItem('punke_user') || 'null');
+if (loggedUser) {
+  document.getElementById('loginBtn').textContent = 'Mi panel';
+  document.getElementById('loginBtn').href =
+    loggedUser.rol === 'admin' ? 'admin.html' :
+    loggedUser.rol === 'tutor' ? 'tutor.html' : 'student.html';
+  document.getElementById('registerBtn').textContent = 'Cerrar sesión';
+  document.getElementById('registerBtn').href = '#';
+  document.getElementById('registerBtn').onclick = (e) => {
+    e.preventDefault();
+    localStorage.removeItem('punke_user');
+    localStorage.removeItem('punke_token');
+    location.reload();
+  };
 }
-
-document.getElementById('langSelect').value = currentLang;
-document.getElementById('langSelect').addEventListener('change', (e) => {
-  currentLang = e.target.value;
-  localStorage.setItem('punke_lang', currentLang);
-  applyLang();
-});
-applyLang();
 
 const CATEGORIES = [
   { name:'Programación', icon:'<path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/>' },
@@ -259,20 +224,16 @@ document.getElementById('catGrid').innerHTML = CATEGORIES.map(c => `
 `).join('');
 
 async function apiCall(action, data) {
-  const url = CONFIG.API_URL;
-  if (!url || url.includes('TU_DEPLOYMENT_ID')) {
-    return { ok: false, error: 'API no configurada' };
-  }
+  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) return { ok:false };
   try {
-    const res = await fetch(url + '?action=' + action + '&' + new URLSearchParams(data || {}).toString(), {
-      method:'GET', mode:'cors', redirect:'follow'
-    });
+    const res = await fetch(CONFIG.API_URL + '?action=' + action + '&' + new URLSearchParams(data || {}).toString(),
+      { method:'GET', redirect:'follow' });
     return await res.json();
   } catch(e) { return { ok:false, error:e.toString() }; }
 }
 
 function renderStars(rating) {
-  let r = parseFloat(rating) || 0;
+  const r = parseFloat(rating) || 0;
   let html = '';
   for (let i = 0; i < 5; i++) {
     const filled = i < Math.round(r);
@@ -283,24 +244,24 @@ function renderStars(rating) {
 
 async function loadCourses() {
   const grid = document.getElementById('coursesGrid');
+  let cursos = null;
+  
   const result = await apiCall('getCourses', {});
-  if (!result.ok || !result.cursos || result.cursos.length === 0) {
-    // Datos demo si API no está configurada
-    //const demo = [
-      //{ id:'c1', titulo:'Fundamentos de JavaScript', tutor:'Tutor Demo', precio:0, categoria:'Programación', rating:4.8 },
-      //{ id:'c2', titulo:'Diseño UI/UX Profesional', tutor:'Tutor Demo', precio:49, categoria:'Diseño', rating:4.9 },
-      //{ id:'c3', titulo:'Marketing Digital', tutor:'Tutor Demo', precio:39, categoria:'Marketing', rating:4.7 },
-      //{ id:'c4', titulo:'Python para Data Science', tutor:'Tutor Demo', precio:59, categoria:'Programación', rating:4.9 },
-      //{ id:'c5', titulo:'Fotografía Profesional', tutor:'Tutor Demo', precio:29, categoria:'Arte', rating:4.6 },
-      //{ id:'c6', titulo:'Excel Avanzado', tutor:'Tutor Demo', precio:0, categoria:'Ofimática', rating:4.5 }
-    //];
-    renderCourses(demo, grid);
-    return;
+  if (result.ok && result.cursos && result.cursos.length > 0) {
+    cursos = result.cursos;
+  } else {
+    // Fallback: localStorage (cursos creados en modo demo) o demo hardcodeados
+    const localCourses = JSON.parse(localStorage.getItem('punke_courses') || '[]');
+    cursos = localCourses.length > 0 ? localCourses : [
+      { id:'c1', titulo:'Fundamentos de JavaScript', tutor:'Tutor Demo', precio:0, categoria:'Programación', rating:4.8 },
+      { id:'c2', titulo:'Diseño UI/UX Profesional', tutor:'Tutor Demo', precio:49, categoria:'Diseño', rating:4.9 },
+      { id:'c3', titulo:'Marketing Digital', tutor:'Tutor Demo', precio:39, categoria:'Marketing', rating:4.7 },
+      { id:'c4', titulo:'Python para Data Science', tutor:'Tutor Demo', precio:59, categoria:'Programación', rating:4.9 },
+      { id:'c5', titulo:'Fotografía Profesional', tutor:'Tutor Demo', precio:29, categoria:'Arte', rating:4.6 },
+      { id:'c6', titulo:'Excel Avanzado', tutor:'Tutor Demo', precio:0, categoria:'Ofimática', rating:4.5 }
+    ];
   }
-  renderCourses(result.cursos, grid);
-}
 
-function renderCourses(cursos, grid) {
   grid.innerHTML = cursos.map(c => {
     const precio = Number(c.precio) || 0;
     const priceHtml = precio > 0
@@ -316,12 +277,12 @@ function renderCourses(cursos, grid) {
           <div class="course-title">${c.titulo}</div>
           <div class="course-tutor">${c.tutor || 'Instructor'}</div>
           <div class="course-rating">
-            <span class="stars">${renderStars(c.rating)}</span>
+            <span class="stars">${renderStars(c.rating || 0)}</span>
             <span style="color:#6B7280;font-size:12px;">(${c.rating || '0.0'})</span>
           </div>
           <div class="course-footer">
             ${priceHtml}
-            <span style="font-size:12px;color:#6B7280;">Ver curso →</span>
+            <span style="font-size:12px;color:#6B7280;">Ver curso</span>
           </div>
         </div>
       </div>
