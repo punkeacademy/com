@@ -286,14 +286,14 @@ async function loadCourses() {
   const result = await apiCall('getCourses', {});
   if (!result.ok || !result.cursos || result.cursos.length === 0) {
     // Datos demo si API no está configurada
-    const demo = [
-      { id:'c1', titulo:'Fundamentos de JavaScript', tutor:'Tutor Demo', precio:0, categoria:'Programación', rating:4.8 },
-      { id:'c2', titulo:'Diseño UI/UX Profesional', tutor:'Tutor Demo', precio:49, categoria:'Diseño', rating:4.9 },
-      { id:'c3', titulo:'Marketing Digital', tutor:'Tutor Demo', precio:39, categoria:'Marketing', rating:4.7 },
-      { id:'c4', titulo:'Python para Data Science', tutor:'Tutor Demo', precio:59, categoria:'Programación', rating:4.9 },
-      { id:'c5', titulo:'Fotografía Profesional', tutor:'Tutor Demo', precio:29, categoria:'Arte', rating:4.6 },
-      { id:'c6', titulo:'Excel Avanzado', tutor:'Tutor Demo', precio:0, categoria:'Ofimática', rating:4.5 }
-    ];
+    //const demo = [
+      //{ id:'c1', titulo:'Fundamentos de JavaScript', tutor:'Tutor Demo', precio:0, categoria:'Programación', rating:4.8 },
+      //{ id:'c2', titulo:'Diseño UI/UX Profesional', tutor:'Tutor Demo', precio:49, categoria:'Diseño', rating:4.9 },
+      //{ id:'c3', titulo:'Marketing Digital', tutor:'Tutor Demo', precio:39, categoria:'Marketing', rating:4.7 },
+      //{ id:'c4', titulo:'Python para Data Science', tutor:'Tutor Demo', precio:59, categoria:'Programación', rating:4.9 },
+      //{ id:'c5', titulo:'Fotografía Profesional', tutor:'Tutor Demo', precio:29, categoria:'Arte', rating:4.6 },
+      //{ id:'c6', titulo:'Excel Avanzado', tutor:'Tutor Demo', precio:0, categoria:'Ofimática', rating:4.5 }
+    //];
     renderCourses(demo, grid);
     return;
   }
