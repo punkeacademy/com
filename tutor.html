@@ -67,6 +67,16 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
 .profile-info .role{color:var(--blue);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
 .profile-info .bio{color:var(--gray);font-size:14px;max-width:500px;}
 @media(max-width:900px){.layout{grid-template-columns:1fr;}.sidebar{position:static;height:auto;}.main{padding:20px;}}
+
+
+.lesson-editor{padding:12px;border:1px solid #E5E7EB;border-radius:8px;margin-bottom:10px;background:#FAFAFA;}
+.lesson-editor-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.lesson-editor-head span{font-size:11px;color:#6B7280;font-weight:700;letter-spacing:.5px;}
+.lesson-editor label{display:block;font-size:11px;font-weight:600;color:#374151;margin-bottom:4px;margin-top:8px;}
+.lesson-editor label:first-of-type{margin-top:0;}
+.lesson-editor input,.lesson-editor textarea{width:100%;padding:7px 10px;border:1px solid #E5E7EB;border-radius:6px;font-size:13px;font-family:inherit;background:#fff;}
+.lesson-editor textarea{min-height:60px;resize:vertical;}
+
 </style>
 </head>
 <body>
@@ -262,6 +272,10 @@ if (CONFIG.LOGO_URL) {
   img.src = CONFIG.LOGO_URL;
   img.style.display = 'block';
   document.getElementById('logoText').style.display = 'none';
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 
 const userStr = localStorage.getItem('punke_user');
@@ -544,34 +558,34 @@ async function openModulesEditor(courseId) {
   }
 
   // Si no hay módulos, crear los 4 por defecto
-  if (modulos.length === 0) {
-    modulos = [
-      { orden:1, titulo:'Módulo 1: Introducción', descripcion:'', lecciones:[
-        { titulo:'Bienvenida al curso', contenido:'Contenido de la lección...' },
-        { titulo:'Configuración del entorno', contenido:'' },
-        { titulo:'Conceptos básicos', contenido:'' },
-        { titulo:'Primer proyecto', contenido:'' }
-      ]},
-      { orden:2, titulo:'Módulo 2: Fundamentos', descripcion:'', lecciones:[
-        { titulo:'Variables y estructuras', contenido:'' },
-        { titulo:'Control de flujo', contenido:'' },
-        { titulo:'Funciones y modularidad', contenido:'' },
-        { titulo:'Ejercicios prácticos', contenido:'' }
-      ]},
-      { orden:3, titulo:'Módulo 3: Intermedio', descripcion:'', lecciones:[
-        { titulo:'Objetos y clases', contenido:'' },
-        { titulo:'Manejo de errores', contenido:'' },
-        { titulo:'Trabajar con APIs', contenido:'' },
-        { titulo:'Proyecto integrador', contenido:'' }
-      ]},
-      { orden:4, titulo:'Módulo 4: Proyecto Final', descripcion:'', lecciones:[
-        { titulo:'Diseño de la aplicación', contenido:'' },
-        { titulo:'Implementación', contenido:'' },
-        { titulo:'Pruebas y calidad', contenido:'' },
-        { titulo:'Entrega final', contenido:'' }
-      ]}
-    ];
-  }
+   if (modulos.length === 0) {
+  modulos = [
+    { orden:1, titulo:'Módulo 1: Introducción', descripcion:'', lecciones:[
+      { titulo:'Bienvenida al curso', videoUrl:'', contenido:'' },
+      { titulo:'Configuración del entorno', videoUrl:'', contenido:'' },
+      { titulo:'Conceptos básicos', videoUrl:'', contenido:'' },
+      { titulo:'Primer proyecto', videoUrl:'', contenido:'' }
+    ]},
+    { orden:2, titulo:'Módulo 2: Fundamentos', descripcion:'', lecciones:[
+      { titulo:'Variables y estructuras', videoUrl:'', contenido:'' },
+      { titulo:'Control de flujo', videoUrl:'', contenido:'' },
+      { titulo:'Funciones y modularidad', videoUrl:'', contenido:'' },
+      { titulo:'Ejercicios prácticos', videoUrl:'', contenido:'' }
+    ]},
+    { orden:3, titulo:'Módulo 3: Intermedio', descripcion:'', lecciones:[
+      { titulo:'Objetos y clases', videoUrl:'', contenido:'' },
+      { titulo:'Manejo de errores', videoUrl:'', contenido:'' },
+      { titulo:'Trabajar con APIs', videoUrl:'', contenido:'' },
+      { titulo:'Proyecto integrador', videoUrl:'', contenido:'' }
+    ]},
+    { orden:4, titulo:'Módulo 4: Proyecto Final', descripcion:'', lecciones:[
+      { titulo:'Diseño de la aplicación', videoUrl:'', contenido:'' },
+      { titulo:'Implementación', videoUrl:'', contenido:'' },
+      { titulo:'Pruebas y calidad', videoUrl:'', contenido:'' },
+      { titulo:'Entrega final', videoUrl:'', contenido:'' }
+    ]}
+  ];
+}
 
   editingModules = modulos;
   renderModulesEditor();
@@ -595,16 +609,24 @@ function renderModulesEditor() {
       <div class="module-head">
         <div style="display:flex;gap:8px;align-items:center;flex:1;">
           <span style="font-size:12px;color:#6B7280;">#${m.orden}</span>
-          <input type="text" value="${m.titulo.replace(/"/g,'&quot;')}" onchange="editingModules[${mi}].titulo = this.value" style="padding:4px 8px;border:1px solid #E5E7EB;border-radius:6px;font-size:13px;font-family:inherit;flex:1;">
+          <input type="text" value="${escapeHtml(m.titulo || '')}" onchange="editingModules[${mi}].titulo = this.value" style="padding:4px 8px;border:1px solid #E5E7EB;border-radius:6px;font-size:13px;font-family:inherit;flex:1;">
         </div>
         <button class="btn btn-danger btn-sm" onclick="removeModule(${mi})">Eliminar</button>
       </div>
       <div class="module-body">
-        <div style="margin-bottom:10px;font-size:12px;color:#6B7280;font-weight:600;">LECCIONES (${(m.lecciones||[]).length})</div>
+        <div style="margin-bottom:12px;font-size:12px;color:#6B7280;font-weight:600;">LECCIONES (${(m.lecciones||[]).length})</div>
         ${(m.lecciones || []).map((l, li) => `
-          <div class="lesson-row">
-            <input type="text" value="${(l.titulo||'').replace(/"/g,'&quot;')}" onchange="editingModules[${mi}].lecciones[${li}].titulo = this.value" placeholder="Título de la lección">
-            <button class="btn btn-danger btn-sm" onclick="removeLesson(${mi}, ${li})">X</button>
+          <div class="lesson-editor">
+            <div class="lesson-editor-head">
+              <span>LECCIÓN ${li + 1}</span>
+              <button class="btn btn-danger btn-sm" onclick="removeLesson(${mi}, ${li})">Eliminar</button>
+            </div>
+            <label>Título</label>
+            <input type="text" value="${escapeHtml(l.titulo || '')}" onchange="editingModules[${mi}].lecciones[${li}].titulo = this.value" placeholder="Ej: Introducción al tema">
+            <label>URL del video (YouTube)</label>
+            <input type="url" value="${escapeHtml(l.videoUrl || '')}" onchange="editingModules[${mi}].lecciones[${li}].videoUrl = this.value" placeholder="https://www.youtube.com/watch?v=... o https://youtu.be/...">
+            <label>Contenido / apuntes (opcional)</label>
+            <textarea onchange="editingModules[${mi}].lecciones[${li}].contenido = this.value" placeholder="Texto que aparecerá debajo del video...">${escapeHtml(l.contenido || '')}</textarea>
           </div>
         `).join('')}
         <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="addLesson(${mi})">+ Agregar lección</button>
@@ -618,7 +640,7 @@ function renderModulesEditor() {
 
 function addLesson(mi) {
   if (!editingModules[mi].lecciones) editingModules[mi].lecciones = [];
-  editingModules[mi].lecciones.push({ titulo:'Nueva lección', contenido:'' });
+  editingModules[mi].lecciones.push({ titulo:'Nueva lección', videoUrl:'', contenido:'' });
   renderModulesEditor();
 }
 

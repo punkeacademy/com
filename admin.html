@@ -272,6 +272,10 @@ if (CONFIG.LOGO_URL) {
   document.getElementById('logoText').style.display = 'none';
 }
 
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
 const userStr = localStorage.getItem('punke_user');
 if (!userStr) location.href = 'auth.html';
 const user = JSON.parse(userStr || '{}');
@@ -634,22 +638,33 @@ function closeModulesEditor() {
 
 function renderModulesEditor() {
   const cont = document.getElementById('modulesList');
-  if (editingModules.length === 0) { cont.innerHTML = '<div class="empty">No hay módulos.</div>'; return; }
+  if (editingModules.length === 0) {
+    cont.innerHTML = '<div class="empty">No hay módulos. Agrega uno.</div>';
+    return;
+  }
   cont.innerHTML = editingModules.map((m, mi) => `
     <div class="module-card">
       <div class="module-head">
         <div style="display:flex;gap:8px;align-items:center;flex:1;">
           <span style="font-size:12px;color:#6B7280;">#${m.orden}</span>
-          <input type="text" value="${(m.titulo||'').replace(/"/g,'&quot;')}" onchange="editingModules[${mi}].titulo = this.value" style="padding:4px 8px;border:1px solid #E5E7EB;border-radius:6px;font-size:13px;font-family:inherit;flex:1;">
+          <input type="text" value="${escapeHtml(m.titulo || '')}" onchange="editingModules[${mi}].titulo = this.value" style="padding:4px 8px;border:1px solid #E5E7EB;border-radius:6px;font-size:13px;font-family:inherit;flex:1;">
         </div>
         <button class="btn btn-danger btn-sm" onclick="removeModule(${mi})">Eliminar</button>
       </div>
       <div class="module-body">
-        <div style="margin-bottom:10px;font-size:12px;color:#6B7280;font-weight:600;">LECCIONES (${(m.lecciones||[]).length})</div>
+        <div style="margin-bottom:12px;font-size:12px;color:#6B7280;font-weight:600;">LECCIONES (${(m.lecciones||[]).length})</div>
         ${(m.lecciones || []).map((l, li) => `
-          <div class="lesson-row">
-            <input type="text" value="${(l.titulo||'').replace(/"/g,'&quot;')}" onchange="editingModules[${mi}].lecciones[${li}].titulo = this.value">
-            <button class="btn btn-danger btn-sm" onclick="removeLesson(${mi}, ${li})">X</button>
+          <div class="lesson-editor">
+            <div class="lesson-editor-head">
+              <span>LECCIÓN ${li + 1}</span>
+              <button class="btn btn-danger btn-sm" onclick="removeLesson(${mi}, ${li})">Eliminar</button>
+            </div>
+            <label>Título</label>
+            <input type="text" value="${escapeHtml(l.titulo || '')}" onchange="editingModules[${mi}].lecciones[${li}].titulo = this.value" placeholder="Ej: Introducción al tema">
+            <label>URL del video (YouTube)</label>
+            <input type="url" value="${escapeHtml(l.videoUrl || '')}" onchange="editingModules[${mi}].lecciones[${li}].videoUrl = this.value" placeholder="https://www.youtube.com/watch?v=... o https://youtu.be/...">
+            <label>Contenido / apuntes (opcional)</label>
+            <textarea onchange="editingModules[${mi}].lecciones[${li}].contenido = this.value" placeholder="Texto que aparecerá debajo del video...">${escapeHtml(l.contenido || '')}</textarea>
           </div>
         `).join('')}
         <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="addLesson(${mi})">+ Agregar lección</button>
@@ -663,9 +678,10 @@ function renderModulesEditor() {
 
 function addLesson(mi) {
   if (!editingModules[mi].lecciones) editingModules[mi].lecciones = [];
-  editingModules[mi].lecciones.push({ titulo:'Nueva lección', contenido:'' });
+  editingModules[mi].lecciones.push({ titulo:'Nueva lección', videoUrl:'', contenido:'' });
   renderModulesEditor();
 }
+
 function removeLesson(mi, li) { editingModules[mi].lecciones.splice(li, 1); renderModulesEditor(); }
 function removeModule(mi) { if (!confirm('¿Eliminar módulo?')) return; editingModules.splice(mi, 1); renderModulesEditor(); }
 function addModule() {

@@ -51,9 +51,16 @@ a{color:inherit;text-decoration:none;}
 .lesson-main ul,.lesson-main ol{padding-left:24px;margin-bottom:16px;color:#374151;font-size:15px;}
 .lesson-main li{margin-bottom:6px;}
 .lesson-breadcrumb{font-size:11px;color:var(--gray);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:8px;}
+
+/* === VIDEO EMBEBIDO === */
+.video-container{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;margin-bottom:28px;background:#000;box-shadow:0 10px 30px rgba(37,99,235,.2);}
+.video-container iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;border-radius:12px;}
 .video-placeholder{background:linear-gradient(135deg,#0F172A,#1E40AF);border-radius:12px;height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;margin-bottom:28px;box-shadow:0 10px 30px rgba(37,99,235,.2);}
 .video-placeholder svg{width:72px;height:72px;margin-bottom:12px;opacity:.9;}
 .video-placeholder p{font-size:14px;opacity:.8;color:#fff;}
+.lesson-text{color:#374151;font-size:15px;line-height:1.7;white-space:pre-line;}
+.lesson-text p{margin-bottom:14px;}
+
 .lesson-actions{display:flex;justify-content:space-between;align-items:center;margin-top:32px;padding-top:24px;border-top:1px solid var(--border);gap:12px;flex-wrap:wrap;}
 .eval-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:32px;}
 .eval-q{margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--border);}
@@ -144,33 +151,93 @@ const DEMO_COURSES = {
   c2: { id:'c2', titulo:'Diseño UI/UX Profesional' },
   c3: { id:'c3', titulo:'Marketing Digital' },
   c4: { id:'c4', titulo:'Python para Data Science' },
-  c5: { id:'c5', titulo:'Fotografía Profesional' },
+ 5: { id:'c5', titulo:'Fotografía Profesional' },
   c6: { id:'c6', titulo:'Excel Avanzado' }
 };
+/* corrección typo */
+DEMO_COURSES.c5 = { id:'c5', titulo:'Fotografía Profesional' };
+delete DEMO_COURSES[5];
 
-function buildContent(title, intro, objectives) {
-  return `
-    <div class="lesson-breadcrumb">Lección</div>
-    <h1>${title}</h1>
-    <div class="video-placeholder">
-      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-      <p>Video de la lección (demo)</p>
-    </div>
-    <p>${intro}</p>
-    <h3>En esta lección</h3>
-    <ul>${objectives.map(o => `<li>${o}</li>`).join('')}</ul>
-    <p>Recuerda tomar notas y practicar los conceptos. Puedes pausar, repetir y volver a esta lección tantas veces como necesites.</p>
-    <h3>Recursos adicionales</h3>
-    <ul>
-      <li>Documentación oficial del tema</li>
-      <li>Ejemplos de código descargables</li>
-      <li>Ejercicio práctico complementario</li>
-    </ul>
-  `;
+/* ===== Helpers de video ===== */
+
+function youtubeEmbed(url) {
+  if (!url) return null;
+  const trimmed = String(url).trim();
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube-nocookie\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
+    /^([a-zA-Z0-9_-]{11})$/
+  ];
+  for (const p of patterns) {
+    const m = trimmed.match(p);
+    if (m) return `https://www.youtube-nocookie.com/embed/${m[1]}?rel=0&modestbranding=1`;
+  }
+  return null;
 }
 
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+/* Construye el HTML completo de una lección */
+function buildLessonHtml(l) {
+  let html = `<div class="lesson-breadcrumb">Lección</div><h1>${escapeHtml(l.titulo || 'Lección')}</h1>`;
+  if (l.videoUrl) {
+    const embed = youtubeEmbed(l.videoUrl);
+    if (embed) {
+      html += `<div class="video-container"><iframe src="${embed}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>`;
+    } else {
+      html += `<div class="video-placeholder"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><p>URL de video inválida</p></div>`;
+    }
+  } else {
+    html += `<div class="video-placeholder"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><p>Esta lección no tiene video asignado</p></div>`;
+  }
+  if (l.contenido) {
+    html += `<div class="lesson-text">${l.contenido}</div>`;
+  }
+  return html;
+}
+
+/* Módulos por defecto (fallback si no hay nada en backend/localStorage) */
+function buildDefaultModules() {
+  const raw = [
+    { id:'m1', title:'Módulo 1: Introducción', lessons:[
+      { titulo:'Bienvenida al curso', videoUrl:'', contenido:'En esta primera lección conocerás los objetivos del curso y la metodología.' },
+      { titulo:'Configuración del entorno', videoUrl:'', contenido:'Vamos a preparar las herramientas necesarias.' },
+      { titulo:'Conceptos básicos', videoUrl:'', contenido:'Conceptos fundamentales que usaremos durante todo el curso.' },
+      { titulo:'Primer proyecto', videoUrl:'', contenido:'Crea tu primer proyecto desde cero.' }
+    ]},
+    { id:'m2', title:'Módulo 2: Fundamentos', lessons:[
+      { titulo:'Variables y estructuras', videoUrl:'', contenido:'' },
+      { titulo:'Control de flujo', videoUrl:'', contenido:'' },
+      { titulo:'Funciones y modularidad', videoUrl:'', contenido:'' },
+      { titulo:'Ejercicios prácticos', videoUrl:'', contenido:'' }
+    ]},
+    { id:'m3', title:'Módulo 3: Intermedio', lessons:[
+      { titulo:'Objetos y clases', videoUrl:'', contenido:'' },
+      { titulo:'Manejo de errores', videoUrl:'', contenido:'' },
+      { titulo:'Trabajar con APIs', videoUrl:'', contenido:'' },
+      { titulo:'Proyecto integrador', videoUrl:'', contenido:'' }
+    ]},
+    { id:'m4', title:'Módulo 4: Proyecto Final', lessons:[
+      { titulo:'Diseño de la aplicación', videoUrl:'', contenido:'' },
+      { titulo:'Implementación', videoUrl:'', contenido:'' },
+      { titulo:'Pruebas y calidad', videoUrl:'', contenido:'' },
+      { titulo:'Entrega final', videoUrl:'', contenido:'' }
+    ]}
+  ];
+  return raw.map(m => ({
+    id: m.id,
+    title: m.title,
+    lessons: m.lessons.map((l, li) => ({
+      id: m.id + '-l' + (li + 1),
+      title: l.titulo,
+      content: buildLessonHtml(l)
+    }))
+  }));
+}
+
+/* Carga módulos del backend o localStorage */
 async function loadModulesFromBackend() {
-  // Intentar cargar desde backend primero
   if (!CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
     try {
       const res = await fetch(CONFIG.API_URL + '?action=getModules&cursoId=' + encodeURIComponent(cursoId), { redirect:'follow' });
@@ -182,20 +249,12 @@ async function loadModulesFromBackend() {
           lessons: (m.lecciones || []).map((l, li) => ({
             id: (m.id || 'm' + (mi + 1)) + '-l' + (li + 1),
             title: l.titulo || 'Lección ' + (li + 1),
-            content: `<div class="lesson-breadcrumb">Lección</div>
-              <h1>${l.titulo || 'Lección'}</h1>
-              <div class="video-placeholder">
-                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                <p>Video de la lección</p>
-              </div>
-              ${l.contenido ? `<div style="line-height:1.7;">${l.contenido}</div>` : '<p>Contenido de la lección.</p>'}
-            `
+            content: buildLessonHtml(l)
           }))
         }));
       }
     } catch(e) {}
   }
-  // Fallback: localStorage
   const localMods = JSON.parse(localStorage.getItem('punke_modulos_' + cursoId) || '[]');
   if (localMods.length > 0) {
     return localMods.sort((a,b) => (a.orden||0) - (b.orden||0)).map((m, mi) => ({
@@ -204,24 +263,22 @@ async function loadModulesFromBackend() {
       lessons: (m.lecciones || []).map((l, li) => ({
         id: (m.id || 'm' + (mi + 1)) + '-l' + (li + 1),
         title: l.titulo || 'Lección ' + (li + 1),
-        content: `<div class="lesson-breadcrumb">Lección</div>
-          <h1>${l.titulo || 'Lección'}</h1>
-          <div class="video-placeholder">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-            <p>Video de la lección</p>
-          </div>
-          ${l.contenido ? `<div style="line-height:1.7;">${l.contenido}</div>` : '<p>Contenido de la lección.</p>'}
-        `
+        content: buildLessonHtml(l)
       }))
     }));
   }
-  // Fallback final: módulos por defecto (4x4)
   return null;
 }
 
+/* ===== Estado ===== */
 let MODULES = [];
 let ALL_LESSONS = [];
 let TOTAL = 0;
+let currentLessonId = null;
+let completed = new Set();
+let evalScore = null;
+let approved = false;
+let ratingValue = 0;
 
 const QUIZ = [
   { q:'¿Qué significa HTML?', options:['Home Tool Markup Language','HyperText Markup Language','High Tech Modern Language','Hyperlink Machine Language'], correct:1 },
@@ -231,19 +288,13 @@ const QUIZ = [
   { q:'¿Qué es un algoritmo?', options:['Un tipo de hardware','Una secuencia de pasos para resolver un problema','Un lenguaje de programación','Un tipo de archivo'], correct:1 }
 ];
 
-let currentLessonId = null;
-let completed = new Set();
-let evalScore = null;
-let approved = false;
-let ratingValue = 0;
-
 const inscKey = 'punke_insc_' + user.id;
 const ratingKey = 'punke_rating_' + user.id + '_' + cursoId;
 
 function saveState() {
   const enr = JSON.parse(localStorage.getItem(inscKey) || '[]');
   const idx = enr.findIndex(x => x.cursoId === cursoId);
-  const progress = Math.round((completed.size / TOTAL) * 100);
+  const progress = TOTAL > 0 ? Math.round((completed.size / TOTAL) * 100) : 0;
   const entry = {
     cursoId, progreso: progress,
     modulosCompletados: Array.from(completed).join(','),
@@ -264,7 +315,6 @@ function saveState() {
 }
 
 async function loadState() {
-  // Sincronizar con el backend primero
   if (!CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
     try {
       const body = new URLSearchParams({ action:'getMyCourses', usuarioId: user.id });
@@ -276,7 +326,6 @@ async function loadState() {
           (item.modulosCompletados || '').split(',').filter(Boolean).forEach(id => completed.add(id));
           if (item.evaluacion) evalScore = Number(item.evaluacion);
           approved = item.aprobado === 'si';
-          // Guardar en localStorage para tener consistencia
           const enr = r.cursos.map(c => ({
             cursoId: c.cursoId, progreso: Number(c.progreso) || 0,
             modulosCompletados: c.modulosCompletados || '',
@@ -290,8 +339,6 @@ async function loadState() {
       }
     } catch(e) {}
   }
-
-  // Fallback a localStorage
   const enr = JSON.parse(localStorage.getItem(inscKey) || '[]');
   const item = enr.find(x => x.cursoId === cursoId);
   if (item) {
@@ -322,17 +369,14 @@ async function loadCourseInfo() {
   }
   document.getElementById('headerCourseName').textContent = curso.titulo;
 
-  // Cargar módulos dinámicamente
   let modulos = await loadModulesFromBackend();
-  if (!modulos) {
-    // Usar los 4x4 por defecto
-    modulos = buildDefaultModules();
-  }
+  if (!modulos) modulos = buildDefaultModules();
+
   MODULES = modulos;
   ALL_LESSONS = MODULES.flatMap(m => m.lessons);
   TOTAL = ALL_LESSONS.length;
 
-  // Recomputar completados con la nueva estructura (solo los que existen)
+  // Filtrar completados por IDs válidos
   const validIds = new Set(ALL_LESSONS.map(l => l.id));
   completed = new Set(Array.from(completed).filter(id => validIds.has(id)));
 
@@ -356,7 +400,7 @@ function renderMenu() {
         ${done
           ? '<svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>'
           : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg>'}
-        <span>${l.title}</span>
+        <span>${escapeHtml(l.title)}</span>
       </li>`;
     });
     html += `</ul></li>`;
@@ -372,46 +416,10 @@ function renderMenu() {
   html += `<li class="eval-item ${evalClass}" onclick="${evalUnlocked ? 'startEval()' : ''}">${evalIcon}<span>${evalLabel}</span></li>`;
   menu.innerHTML = html;
 
-  const progress = Math.round((completed.size / TOTAL) * 100);
+  const progress = TOTAL > 0 ? Math.round((completed.size / TOTAL) * 100) : 0;
   document.getElementById('globalProgress').style.width = progress + '%';
   document.getElementById('progressText').textContent = progress + '% completado (' + completed.size + '/' + TOTAL + ')';
 }
-
-
-
-
-
-function buildDefaultModules() {
-  return [
-    { id:'m1', title:'Módulo 1: Introducción', lessons:[
-      { id:'m1-l1', title:'Bienvenida al curso', content: buildContent('Bienvenida al curso', 'En esta primera lección conocerás los objetivos del curso.', ['Entender la estructura','Configurar entorno','Conocer al instructor']) },
-      { id:'m1-l2', title:'Configuración del entorno', content: buildContent('Configuración del entorno', 'Prepararemos las herramientas necesarias.', ['Instalar software','Configurar editor','Verificar instalación']) },
-      { id:'m1-l3', title:'Conceptos básicos', content: buildContent('Conceptos básicos', 'Entenderemos los conceptos fundamentales.', ['Terminología','Elementos clave','Ejemplos']) },
-      { id:'m1-l4', title:'Primer proyecto', content: buildContent('Primer proyecto', 'Tu primer proyecto desde cero.', ['Estructura','Implementación básica','Verificación']) }
-    ]},
-    { id:'m2', title:'Módulo 2: Fundamentos', lessons:[
-      { id:'m2-l1', title:'Variables y estructuras', content: buildContent('Variables y estructuras', 'Organiza información eficientemente.', ['Variables','Estructuras','Tipos']) },
-      { id:'m2-l2', title:'Control de flujo', content: buildContent('Control de flujo', 'Condicionales y bucles.', ['Condicionales','Bucles','Funciones']) },
-      { id:'m2-l3', title:'Funciones y modularidad', content: buildContent('Funciones y modularidad', 'Código organizado y mantenible.', ['Definir funciones','Parámetros','Organizar']) },
-      { id:'m2-l4', title:'Ejercicios prácticos', content: buildContent('Ejercicios prácticos', 'Aplicar lo aprendido.', ['Resolver problemas','Depurar','Buenas prácticas']) }
-    ]},
-    { id:'m3', title:'Módulo 3: Intermedio', lessons:[
-      { id:'m3-l1', title:'Objetos y clases', content: buildContent('Objetos y clases', 'Programación orientada a objetos.', ['Objetos','Clases','Herencia']) },
-      { id:'m3-l2', title:'Manejo de errores', content: buildContent('Manejo de errores', 'Detectar y gestionar errores.', ['Tipos','Validaciones','Logs']) },
-      { id:'m3-l3', title:'Trabajar con APIs', content: buildContent('Trabajar con APIs', 'Consume servicios externos.', ['REST','Asincronía','Autenticación']) },
-      { id:'m3-l4', title:'Proyecto integrador', content: buildContent('Proyecto integrador', 'Aplicación completa.', ['Arquitectura','Funcionalidades','Testing']) }
-    ]},
-    { id:'m4', title:'Módulo 4: Proyecto Final', lessons:[
-      { id:'m4-l1', title:'Diseño de la aplicación', content: buildContent('Diseño de la aplicación', 'Planifica tu proyecto final.', ['Alcance','Interfaz','Planificación']) },
-      { id:'m4-l2', title:'Implementación', content: buildContent('Implementación', 'Construye la aplicación.', ['Código','Componentes','Mejoras']) },
-      { id:'m4-l3', title:'Pruebas y calidad', content: buildContent('Pruebas y calidad', 'Verifica que todo funcione.', ['Pruebas','Escenarios','Correcciones']) },
-      { id:'m4-l4', title:'Entrega final', content: buildContent('Entrega final', 'Presenta tu proyecto.', ['Despliegue','Documentación','Presentación']) }
-    ]}
-  ];
-}
-
-
-
 
 function openLesson(lessonId) {
   currentLessonId = lessonId;
@@ -504,7 +512,6 @@ function submitEval() {
     });
     fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' }).catch(()=>{});
   }
-
   renderResult();
 }
 
@@ -530,7 +537,6 @@ function renderResult() {
         <div class="rating-widget">
           <p>¿Cómo calificarías a tu tutor?</p>
           <div class="rating-stars">${starsHtml}</div>
-          <p style="margin-top:10px;color:#6B7280;font-size:12px;" id="ratingMsg">${ratingValue>0?'Gracias por tu evaluación':''}</p>
         </div>
         <div style="background:#F0FDF4;border:1px solid #86EFAC;color:#065F46;padding:16px;border-radius:10px;margin-top:20px;font-size:14px;text-align:left;">
           <strong>Constancia en camino</strong><br>
