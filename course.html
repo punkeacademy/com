@@ -67,8 +67,9 @@ a{color:inherit;text-decoration:none;}
 <div id="loading" class="loading-box">Cargando curso...</div>
 <div id="courseContent" style="display:none;"></div>
 
-<script>exec
-const CONFIG = { LOGO_URL: "https://lh3.google.com/u/0/d/1u5vC1YDhDtGKtCZlZZHJKR4Qp_B9rLmA=w1366-h633-iv1?auditContext=prefetch", API_URL: "https://script.google.com/macros/s/AKfycbwCcNddafEwHYRoSTvx-O0t63YPBnBBEhdxeSIGUeCOYzFzxPXHRzMpSe0neEdrlbtBTQ/exec" };
+<script>execexec
+const CONFIG = { LOGO_URL: "https://lh3.google.com/u/0/d/1u5vC1YDhDtGKtCZlZZHJKR4Qp_B9rLmA=w1366-h633-iv1?auditContext=prefetch", API_URL: "https://script.google.com/macros/s/AKfycbwz1B8ojLLbxNWorlVn1VYQsZoqkmLYKa0wnyT1WdgOUgrTghQlPZ4d6oxDX-pEary83g/exec", PAYPAL_CLIENT_ID: "BAAwxvk4L9saefOXCqFhwX9WfG_OKWBEJX8C9gRV_nWRB_Xh5bi3ycqD5Rq8X-IhawzRTl9NcUGcdcJskI",
+  CURRENCY: "USD" };
 if (CONFIG.LOGO_URL) {
   const img = document.getElementById('logoImg');
   img.src = CONFIG.LOGO_URL;
@@ -264,38 +265,125 @@ async function enroll() {
   const userStr = localStorage.getItem('punke_user');
   if (!userStr) { location.href = 'auth.html'; return; }
   const user = JSON.parse(userStr);
-  const msgBox = document.getElementById('enrollMsg');
 
-  let result;
-  if (CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
-    const enr = JSON.parse(localStorage.getItem('punke_insc_' + user.id) || '[]');
-    if (!enr.find(x => x.cursoId === cursoId)) {
-      enr.push({ cursoId, progreso:0, modulosCompletados:'', evaluacion:'', aprobado:'no', fecha: new Date().toISOString() });
-      localStorage.setItem('punke_insc_' + user.id, JSON.stringify(enr));
-    }
-    result = { ok:true, mensaje:'Inscripción registrada', estado:'activa' };
-  } else {
-    result = await apiCall('enroll', { usuarioId: user.id, cursoId });
-    if (result.ok && result.estado !== 'pendiente') {
-      const enr = JSON.parse(localStorage.getItem('punke_insc_' + user.id) || '[]');
-      if (!enr.find(x => x.cursoId === cursoId)) {
-        enr.push({ cursoId, progreso:0, modulosCompletados:'', evaluacion:'', aprobado:'no', fecha: new Date().toISOString() });
-        localStorage.setItem('punke_insc_' + user.id, JSON.stringify(enr));
+  // Obtener datos del curso actual
+  let curso = null;
+  if (!CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    const res = await fetch(CONFIG.API_URL + '?action=getCourse&id=' + encodeURIComponent(cursoId), { redirect:'follow' });
+    const d = await res.json();
+    if (d.ok) curso = d.curso;
+  }
+  if (!curso) {
+    const local = JSON.parse(localStorage.getItem('punke_courses') || '[]');
+    curso = local.find(c => c.id === cursoId) || DEMO_COURSES[cursoId];
+  }
+  if (!curso) { alert('Curso no encontrado'); return; }
+
+  const precio = Number(curso.precio) || 0;
+  if (precio <= 0) {
+    // Curso gratis: inscripción directa como antes
+    const body = new URLSearchParams({ action:'enroll', usuarioId:user.id, cursoId });
+    const res = await fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' });
+    const r = await res.json();
+    if (r.ok) location.href = 'learn.html?id=' + cursoId;
+    else alert(r.error || 'Error');
+    return;
+  }
+
+  // Curso de pago: abrir modal PayPal
+  openPaypalModal(precio);
+}
+
+let paypalButtonsRendered = false;
+
+function openPaypalModal(precio) {
+  document.getElementById('paypalModal').style.display = 'flex';
+  document.getElementById('paypalAmount').textContent = 'Total: $' + precio.toFixed(2) + ' ' + (CONFIG.CURRENCY || 'USD');
+  document.getElementById('paypalMsg').innerHTML = '';
+
+  if (paypalButtonsRendered) return;
+
+  const container = document.getElementById('paypal-button-container');
+  container.innerHTML = '';
+
+  // Cargar SDK de PayPal con el client-id desde el backend (o CONFIG)
+  const clientId = CONFIG.PAYPAL_CLIENT_ID || 'TU_CLIENT_ID_AQUI';
+  if (!clientId) {
+    document.getElementById('paypalMsg').innerHTML = '<span style="color:#DC2626;">Falta configurar PAYPAL_CLIENT_ID</span>';
+    return;
+  }
+
+  const script = document.createElement('script');
+  script.src = `https://www.paypal.com/sdk/js?client-id=${clientId}&currency=${CONFIG.CURRENCY || 'USD'}&intent=capture`;
+  script.onload = () => {
+    paypal.Buttons({
+      style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'paypal' },
+      createOrder: async () => {
+        const user = JSON.parse(localStorage.getItem('punke_user'));
+        const body = new URLSearchParams({ action:'createPayPalOrder', usuarioId: user.id, cursoId });
+        const res = await fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Error creando orden');
+        // Guardar pagoId en window para usarlo en onApprove
+        window.__paypalPagoId = data.pagoId;
+        return data.orderId;
+      },
+      onApprove: async (data) => {
+        const body = new URLSearchParams({
+          action:'capturePayPalOrder',
+          orderId: data.orderID,
+          pagoId: window.__paypalPagoId || ''
+        });
+        const res = await fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' });
+        const r = await res.json();
+        if (r.ok) {
+          document.getElementById('paypalMsg').innerHTML = '<div style="background:#D1FAE5;color:#065F46;padding:12px;border-radius:8px;">Pago exitoso. Redirigiendo al curso...</div>';
+          // Actualizar localStorage de inscripciones
+          const user = JSON.parse(localStorage.getItem('punke_user'));
+          const enr = JSON.parse(localStorage.getItem('punke_insc_' + user.id) || '[]');
+          if (!enr.find(x => x.cursoId === cursoId)) {
+            enr.push({ cursoId, progreso:0, modulosCompletados:'', evaluacion:'', aprobado:'no', fecha: new Date().toISOString() });
+            localStorage.setItem('punke_insc_' + user.id, JSON.stringify(enr));
+          }
+          setTimeout(() => location.href = 'learn.html?id=' + cursoId, 1500);
+        } else {
+          document.getElementById('paypalMsg').innerHTML = '<div style="background:#FEE2E2;color:#991B1B;padding:12px;border-radius:8px;">' + (r.error || 'Error al capturar') + '</div>';
+        }
+      },
+      onCancel: () => {
+        document.getElementById('paypalMsg').innerHTML = '<div style="background:#FEF3C7;color:#92400E;padding:12px;border-radius:8px;">Pago cancelado.</div>';
+      },
+      onError: (err) => {
+        console.error(err);
+        document.getElementById('paypalMsg').innerHTML = '<div style="background:#FEE2E2;color:#991B1B;padding:12px;border-radius:8px;">Error: ' + (err.message || 'desconocido') + '</div>';
       }
-    }
-  }
+    }).render('#paypal-button-container');
+    paypalButtonsRendered = true;
+  };
+  script.onerror = () => {
+    document.getElementById('paypalMsg').innerHTML = '<span style="color:#DC2626;">No se pudo cargar PayPal SDK</span>';
+  };
+  document.body.appendChild(script);
+}
 
-  if (result.ok) {
-    if (result.estado === 'pendiente') {
-      msgBox.innerHTML = '<div class="alert alert-warning">Pago pendiente. Un administrador aprobará tu acceso pronto.</div>';
-    } else {
-      msgBox.innerHTML = `<div class="alert alert-success">¡Inscripción exitosa! <a href="learn.html?id=${cursoId}" style="color:#065F46;text-decoration:underline;font-weight:600;">Comenzar curso ahora</a></div>`;
-      document.getElementById('ctaBtn').textContent = 'Continuar curso';
-    }
-  } else {
-    msgBox.innerHTML = `<div class="alert alert-warning">${result.error || 'Error al inscribirse'}</div>`;
-  }
+function closePaypalModal() {
+  document.getElementById('paypalModal').style.display = 'none';
 }
 </script>
+
+
+<!-- Modal PayPal -->
+<div id="paypalModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgb(2, 0, 34);z-index:1000;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:16px;padding:32px;max-width:420px;width:90%;text-align:center;">
+    <h3 style="font-family:Lora,serif;margin-bottom:8px;">Pagar con PayPal</h3>
+    <p id="paypalAmount" style="color:#002e8a;margin-bottom:20px;"></p>
+    <div id="paypal-button-container"></div>
+    <div id="paypalMsg" style="margin-top:16px;font-size:13px;"></div>
+    <button onclick="closePaypalModal()" class="btn btn-outline" style="margin-top:16px;width:100%;">Cancelar</button>
+  </div>
+</div>
+
+
+
 </body>
 </html>
