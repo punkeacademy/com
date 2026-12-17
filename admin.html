@@ -14,7 +14,7 @@ a{color:inherit;text-decoration:none;}
 .layout{display:grid;grid-template-columns:260px 1fr;min-height:100vh;}
 .sidebar{background:#fff;border-right:1px solid var(--border);padding:24px 20px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;}
 .logo{display:flex;align-items:center;gap:8px;font-family:'Lora',serif;font-size:22px;font-weight:700;color:var(--blue);margin-bottom:32px;padding:0 8px;}
-.logo img{height:36px;object-fit:contain;}
+.logo img{height:80px;object-fit:contain;}
 .user-badge{display:flex;align-items:center;gap:12px;padding:12px;background:var(--bg);border-radius:10px;margin-bottom:20px;}
 .user-avatar{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0;overflow:hidden;}
 .user-avatar img{width:100%;height:100%;object-fit:cover;}
@@ -79,8 +79,8 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
 <div class="layout">
   <aside class="sidebar">
     <a href="index.html" class="logo">
-      <img id="logoImg" src="" alt="Punke" style="display:none;">
-      <span id="logoText">Punke</span>
+      <img id="logoImg" src="https://lh3.google.com/u/0/d/1u5vC1YDhDtGKtCZlZZHJKR4Qp_B9rLmA=w1366-h633-iv1?auditContext=prefetch" alt="Punke" style="display:none;">
+      <span id="logoText">Punke Network Academy</span>
     </a>
     <div class="user-badge">
       <div class="user-avatar" id="userAvatar">A</div>
@@ -264,7 +264,7 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
 </div>
 
 <script>
-const CONFIG = { LOGO_URL: "", API_URL: "https://script.google.com/macros/s/AKfycbwCcNddafEwHYRoSTvx-O0t63YPBnBBEhdxeSIGUeCOYzFzxPXHRzMpSe0neEdrlbtBTQ/exec" };
+const CONFIG = { LOGO_URL: "https://lh3.google.com/u/0/d/1u5vC1YDhDtGKtCZlZZHJKR4Qp_B9rLmA=w1366-h633-iv1?auditContext=prefetch", API_URL: "https://script.google.com/macros/s/AKfycbwCcNddafEwHYRoSTvx-O0t63YPBnBBEhdxeSIGUeCOYzFzxPXHRzMpSe0neEdrlbtBTQ/exec" };
 if (CONFIG.LOGO_URL) {
   const img = document.getElementById('logoImg');
   img.src = CONFIG.LOGO_URL;

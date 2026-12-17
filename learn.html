@@ -13,7 +13,7 @@ h1,h2,h3,.serif{font-family:'Lora',serif;}
 a{color:inherit;text-decoration:none;}
 .header{background:#fff;border-bottom:1px solid var(--border);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;}
 .logo{display:flex;align-items:center;gap:8px;font-family:'Lora',serif;font-size:20px;font-weight:700;color:var(--blue);}
-.logo img{height:32px;object-fit:contain;}
+.logo img{height:80px;object-fit:contain;}
 .header-info{display:flex;align-items:center;gap:16px;font-size:14px;}
 .header-info .course-name{font-weight:600;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .btn{padding:8px 16px;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;border:none;font-family:inherit;transition:all .15s;}
@@ -97,8 +97,8 @@ a{color:inherit;text-decoration:none;}
 
 <header class="header">
   <a href="index.html" class="logo">
-    <img id="logoImg" src="" alt="Punke" style="display:none;">
-    <span id="logoText">Punke</span>
+    <img id="logoImg" src="https://lh3.google.com/u/0/d/1u5vC1YDhDtGKtCZlZZHJKR4Qp_B9rLmA=w1366-h633-iv1?auditContext=prefetch" alt="Punke" style="display:none;">
+    <span id="logoText">Punke Network Academy</span>
   </a>
   <div class="header-info">
     <span class="course-name" id="headerCourseName">Curso</span>
@@ -120,7 +120,7 @@ a{color:inherit;text-decoration:none;}
 </div>
 
 <script>
-const CONFIG = { LOGO_URL: "", API_URL: "https://script.google.com/macros/s/AKfycbwCcNddafEwHYRoSTvx-O0t63YPBnBBEhdxeSIGUeCOYzFzxPXHRzMpSe0neEdrlbtBTQ/exec" };
+const CONFIG = { LOGO_URL: "https://lh3.google.com/u/0/d/1u5vC1YDhDtGKtCZlZZHJKR4Qp_B9rLmA=w1366-h633-iv1?auditContext=prefetch", API_URL: "https://script.google.com/macros/s/AKfycbwCcNddafEwHYRoSTvx-O0t63YPBnBBEhdxeSIGUeCOYzFzxPXHRzMpSe0neEdrlbtBTQ/exec" };
 if (CONFIG.LOGO_URL) {
   const img = document.getElementById('logoImg');
   img.src = CONFIG.LOGO_URL;
