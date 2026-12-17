@@ -251,15 +251,15 @@ async function loadCourses() {
     cursos = result.cursos;
   } else {
     // Fallback: localStorage (cursos creados en modo demo) o demo hardcodeados
-    const localCourses = JSON.parse(localStorage.getItem('punke_courses') || '[]');
-    cursos = localCourses.length > 0 ? localCourses : [
-      { id:'c1', titulo:'Fundamentos de JavaScript', tutor:'Tutor Demo', precio:0, categoria:'Programación', rating:4.8 },
-      { id:'c2', titulo:'Diseño UI/UX Profesional', tutor:'Tutor Demo', precio:49, categoria:'Diseño', rating:4.9 },
-      { id:'c3', titulo:'Marketing Digital', tutor:'Tutor Demo', precio:39, categoria:'Marketing', rating:4.7 },
-      { id:'c4', titulo:'Python para Data Science', tutor:'Tutor Demo', precio:59, categoria:'Programación', rating:4.9 },
-      { id:'c5', titulo:'Fotografía Profesional', tutor:'Tutor Demo', precio:29, categoria:'Arte', rating:4.6 },
-      { id:'c6', titulo:'Excel Avanzado', tutor:'Tutor Demo', precio:0, categoria:'Ofimática', rating:4.5 }
-    ];
+    //const localCourses = JSON.parse(localStorage.getItem('punke_courses') || '[]');
+    //cursos = localCourses.length > 0 ? localCourses : [
+    //  { id:'c1', titulo:'Fundamentos de JavaScript', tutor:'Tutor Demo', precio:0, categoria:'Programación', rating:4.8 },
+    //  { id:'c2', titulo:'Diseño UI/UX Profesional', tutor:'Tutor Demo', precio:49, categoria:'Diseño', rating:4.9 },
+    //  { id:'c3', titulo:'Marketing Digital', tutor:'Tutor Demo', precio:39, categoria:'Marketing', rating:4.7 },
+    //  { id:'c4', titulo:'Python para Data Science', tutor:'Tutor Demo', precio:59, categoria:'Programación', rating:4.9 },
+    //  { id:'c5', titulo:'Fotografía Profesional', tutor:'Tutor Demo', precio:29, categoria:'Arte', rating:4.6 },
+    //  { id:'c6', titulo:'Excel Avanzado', tutor:'Tutor Demo', precio:0, categoria:'Ofimática', rating:4.5 }
+    //];
   }
 
   grid.innerHTML = cursos.map(c => {
