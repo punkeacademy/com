@@ -77,6 +77,33 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
 .lesson-editor input,.lesson-editor textarea{width:100%;padding:7px 10px;border:1px solid #E5E7EB;border-radius:6px;font-size:13px;font-family:inherit;background:#fff;}
 .lesson-editor textarea{min-height:60px;resize:vertical;}
 
+
+
+
+
+
+
+
+
+
+
+.materials-editor{margin-top:12px;padding-top:12px;border-top:1px dashed #E5E7EB;}
+.materials-editor-title{font-size:11px;font-weight:700;color:#6B7280;margin-bottom:8px;letter-spacing:.5px;}
+.material-item{background:#fff;border:1px solid #E5E7EB;border-radius:6px;padding:10px;margin-bottom:8px;}
+.material-item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.material-item-head span{font-size:11px;color:#6B7280;font-weight:700;}
+.material-item label{display:block;font-size:11px;font-weight:600;color:#374151;margin-bottom:3px;margin-top:6px;}
+.material-item input[type="text"],
+.material-item input[type="url"]{width:100%;padding:6px 8px;border:1px solid #E5E7EB;border-radius:5px;font-size:12px;font-family:inherit;background:#fff;}
+.material-upload-row{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap;}
+.material-upload-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border:1px solid var(--blue);color:var(--blue);background:#fff;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;}
+.material-upload-btn:hover{background:#EFF6FF;}
+.material-upload-btn input{display:none;}
+.material-upload-status{font-size:11px;color:#6B7280;}
+.material-upload-status.ok{color:#10B981;}
+.material-upload-status.err{color:#DC2626;}
+
+
 </style>
 </head>
 <body>
@@ -265,8 +292,8 @@ th{background:var(--bg);font-weight:600;font-size:13px;}
   </main>
 </div>
 
-<script>
-const CONFIG = { LOGO_URL: "https://lh3.google.com/u/0/d/1u5vC1YDhDtGKtCZlZZHJKR4Qp_B9rLmA=w1366-h633-iv1?auditContext=prefetch", API_URL: "https://script.google.com/macros/s/AKfycbwz1B8ojLLbxNWorlVn1VYQsZoqkmLYKa0wnyT1WdgOUgrTghQlPZ4d6oxDX-pEary83g/exec" };
+<script>exec
+const CONFIG = { LOGO_URL: "https://lh3.google.com/u/0/d/1u5vC1YDhDtGKtCZlZZHJKR4Qp_B9rLmA=w1366-h633-iv1?auditContext=prefetch", API_URL: "https://script.google.com/macros/s/AKfycbye5lann7O2UHNfudUbuZW3VLyi8XGqU0_w6z9dSPMKMnzV-rUatlDs6SRn6kUHDD4Yjw/exec" };
 if (CONFIG.LOGO_URL) {
   const img = document.getElementById('logoImg');
   img.src = CONFIG.LOGO_URL;
@@ -558,31 +585,31 @@ async function openModulesEditor(courseId) {
   }
 
   // Si no hay módulos, crear los 4 por defecto
-   if (modulos.length === 0) {
+if (modulos.length === 0) {
   modulos = [
     { orden:1, titulo:'Módulo 1: Introducción', descripcion:'', lecciones:[
-      { titulo:'Bienvenida al curso', videoUrl:'', contenido:'' },
-      { titulo:'Configuración del entorno', videoUrl:'', contenido:'' },
-      { titulo:'Conceptos básicos', videoUrl:'', contenido:'' },
-      { titulo:'Primer proyecto', videoUrl:'', contenido:'' }
+      { titulo:'Bienvenida al curso', videoUrl:'', contenido:'', materiales:[] },
+      { titulo:'Configuración del entorno', videoUrl:'', contenido:'', materiales:[] },
+      { titulo:'Conceptos básicos', videoUrl:'', contenido:'', materiales:[] },
+      { titulo:'Primer proyecto', videoUrl:'', contenido:'', materiales:[] }
     ]},
     { orden:2, titulo:'Módulo 2: Fundamentos', descripcion:'', lecciones:[
-      { titulo:'Variables y estructuras', videoUrl:'', contenido:'' },
-      { titulo:'Control de flujo', videoUrl:'', contenido:'' },
-      { titulo:'Funciones y modularidad', videoUrl:'', contenido:'' },
-      { titulo:'Ejercicios prácticos', videoUrl:'', contenido:'' }
+      { titulo:'Variables y estructuras', videoUrl:'', contenido:'', materiales:[] },
+      { titulo:'Control de flujo', videoUrl:'', contenido:'', materiales:[] },
+      { titulo:'Funciones y modularidad', videoUrl:'', contenido:'', materiales:[] },
+      { titulo:'Ejercicios prácticos', videoUrl:'', contenido:'', materiales:[] }
     ]},
     { orden:3, titulo:'Módulo 3: Intermedio', descripcion:'', lecciones:[
-      { titulo:'Objetos y clases', videoUrl:'', contenido:'' },
-      { titulo:'Manejo de errores', videoUrl:'', contenido:'' },
-      { titulo:'Trabajar con APIs', videoUrl:'', contenido:'' },
-      { titulo:'Proyecto integrador', videoUrl:'', contenido:'' }
+      { titulo:'Objetos y clases', videoUrl:'', contenido:'', materiales:[] },
+      { titulo:'Manejo de errores', videoUrl:'', contenido:'', materiales:[] },
+      { titulo:'Trabajar con APIs', videoUrl:'', contenido:'', materiales:[] },
+      { titulo:'Proyecto integrador', videoUrl:'', contenido:'', materiales:[] }
     ]},
     { orden:4, titulo:'Módulo 4: Proyecto Final', descripcion:'', lecciones:[
-      { titulo:'Diseño de la aplicación', videoUrl:'', contenido:'' },
-      { titulo:'Implementación', videoUrl:'', contenido:'' },
-      { titulo:'Pruebas y calidad', videoUrl:'', contenido:'' },
-      { titulo:'Entrega final', videoUrl:'', contenido:'' }
+      { titulo:'Diseño de la aplicación', videoUrl:'', contenido:'', materiales:[] },
+      { titulo:'Implementación', videoUrl:'', contenido:'', materiales:[] },
+      { titulo:'Pruebas y calidad', videoUrl:'', contenido:'', materiales:[] },
+      { titulo:'Entrega final', videoUrl:'', contenido:'', materiales:[] }
     ]}
   ];
 }
@@ -599,6 +626,13 @@ function closeModulesEditor() {
 }
 
 function renderModulesEditor() {
+  // Asegurar array de materiales en cada lección
+  editingModules.forEach(m => {
+    (m.lecciones || []).forEach(l => {
+      if (!Array.isArray(l.materiales)) l.materiales = [];
+    });
+  });
+
   const cont = document.getElementById('modulesList');
   if (editingModules.length === 0) {
     cont.innerHTML = '<div class="empty">No hay módulos. Agrega uno.</div>';
@@ -624,9 +658,36 @@ function renderModulesEditor() {
             <label>Título</label>
             <input type="text" value="${escapeHtml(l.titulo || '')}" onchange="editingModules[${mi}].lecciones[${li}].titulo = this.value" placeholder="Ej: Introducción al tema">
             <label>URL del video (YouTube)</label>
-            <input type="url" value="${escapeHtml(l.videoUrl || '')}" onchange="editingModules[${mi}].lecciones[${li}].videoUrl = this.value" placeholder="https://www.youtube.com/watch?v=... o https://youtu.be/...">
+            <input type="url" value="${escapeHtml(l.videoUrl || '')}" onchange="editingModules[${mi}].lecciones[${li}].videoUrl = this.value" placeholder="https://www.youtube.com/watch?v=...">
             <label>Contenido / apuntes (opcional)</label>
             <textarea onchange="editingModules[${mi}].lecciones[${li}].contenido = this.value" placeholder="Texto que aparecerá debajo del video...">${escapeHtml(l.contenido || '')}</textarea>
+
+            <div class="materials-editor">
+              <div class="materials-editor-title">MATERIALES (PDF, DIAPOSITIVAS, ETC.)</div>
+              <div>
+                ${(l.materiales || []).map((mat, mti) => `
+                  <div class="material-item">
+                    <div class="material-item-head">
+                      <span>MATERIAL ${mti + 1}</span>
+                      <button class="btn btn-danger btn-sm" onclick="removeMaterial(${mi}, ${li}, ${mti})">X</button>
+                    </div>
+                    <label>Nombre</label>
+                    <input type="text" value="${escapeHtml(mat.nombre || '')}" onchange="editingModules[${mi}].lecciones[${li}].materiales[${mti}].nombre = this.value" placeholder="Ej: Guía del módulo">
+                    <label>URL (Drive, Canva, Google Slides)</label>
+                    <input type="url" id="maturl-${mi}-${li}-${mti}" value="${escapeHtml(mat.url || '')}" onchange="editingModules[${mi}].lecciones[${li}].materiales[${mti}].url = this.value" placeholder="https://drive.google.com/... o https://www.canva.com/...">
+                    <div class="material-upload-row">
+                      <label class="material-upload-btn">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        Subir archivo
+                        <input type="file" accept=".pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx,application/pdf" onchange="uploadLessonMaterial(event, ${mi}, ${li}, ${mti})">
+                      </label>
+                      <span class="material-upload-status" id="matstat-${mi}-${li}-${mti}"></span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="addMaterial(${mi}, ${li})">+ Agregar material</button>
+            </div>
           </div>
         `).join('')}
         <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="addLesson(${mi})">+ Agregar lección</button>
@@ -640,8 +701,82 @@ function renderModulesEditor() {
 
 function addLesson(mi) {
   if (!editingModules[mi].lecciones) editingModules[mi].lecciones = [];
-  editingModules[mi].lecciones.push({ titulo:'Nueva lección', videoUrl:'', contenido:'' });
+  editingModules[mi].lecciones.push({ titulo:'Nueva lección', videoUrl:'', contenido:'', materiales:[] });
   renderModulesEditor();
+}
+
+function addMaterial(mi, li) {
+  if (!editingModules[mi].lecciones[li].materiales) editingModules[mi].lecciones[li].materiales = [];
+  editingModules[mi].lecciones[li].materiales.push({ nombre:'Nuevo material', url:'' });
+  renderModulesEditor();
+}
+
+function removeMaterial(mi, li, mti) {
+  if (!confirm('¿Eliminar este material?')) return;
+  editingModules[mi].lecciones[li].materiales.splice(mti, 1);
+  renderModulesEditor();
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadLessonMaterial(event, mi, li, mti) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const statusEl = document.getElementById(`matstat-${mi}-${li}-${mti}`);
+  const urlEl = document.getElementById(`maturl-${mi}-${li}-${mti}`);
+
+  if (file.size > 25 * 1024 * 1024) {
+    statusEl.textContent = 'Archivo muy grande (máx 25 MB)';
+    statusEl.className = 'material-upload-status err';
+    event.target.value = '';
+    return;
+  }
+  if (!CONFIG.API_URL || CONFIG.API_URL.includes('TU_DEPLOYMENT_ID')) {
+    statusEl.textContent = 'API no configurada';
+    statusEl.className = 'material-upload-status err';
+    event.target.value = '';
+    return;
+  }
+  statusEl.textContent = 'Subiendo...';
+  statusEl.className = 'material-upload-status';
+
+  try {
+    const base64 = await fileToBase64(file);
+    const cleanBase64 = base64.split(',')[1];
+    const body = new URLSearchParams({
+      action: 'uploadMaterial',
+      nombre: file.name,
+      mimeType: file.type || 'application/octet-stream',
+      base64: cleanBase64,
+      actor: user.email
+    });
+    const res = await fetch(CONFIG.API_URL, { method:'POST', body, redirect:'follow' });
+    const data = await res.json();
+    if (data.ok) {
+      urlEl.value = data.url;
+      editingModules[mi].lecciones[li].materiales[mti].url = data.url;
+      if (!editingModules[mi].lecciones[li].materiales[mti].nombre ||
+          editingModules[mi].lecciones[li].materiales[mti].nombre === 'Nuevo material') {
+        editingModules[mi].lecciones[li].materiales[mti].nombre = file.name.replace(/\.[^.]+$/, '');
+      }
+      statusEl.textContent = 'Subido';
+      statusEl.className = 'material-upload-status ok';
+    } else {
+      statusEl.textContent = 'Error: ' + (data.error || 'desconocido');
+      statusEl.className = 'material-upload-status err';
+    }
+  } catch (e) {
+    statusEl.textContent = 'Error: ' + e.toString();
+    statusEl.className = 'material-upload-status err';
+  }
+  event.target.value = '';
 }
 
 function removeLesson(mi, li) {

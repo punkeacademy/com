@@ -13,7 +13,7 @@ h1,h2,h3,.serif{font-family:'Lora',serif;}
 a{color:inherit;text-decoration:none;}
 .header{background:#fff;border-bottom:1px solid var(--border);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;}
 .logo{display:flex;align-items:center;gap:8px;font-family:'Lora',serif;font-size:20px;font-weight:700;color:var(--blue);}
-.logo img{height:80px;object-fit:contain;}
+.logo img{height:32px;object-fit:contain;}
 .header-info{display:flex;align-items:center;gap:16px;font-size:14px;}
 .header-info .course-name{font-weight:600;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .btn{padding:8px 16px;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;border:none;font-family:inherit;transition:all .15s;}
@@ -51,8 +51,6 @@ a{color:inherit;text-decoration:none;}
 .lesson-main ul,.lesson-main ol{padding-left:24px;margin-bottom:16px;color:#374151;font-size:15px;}
 .lesson-main li{margin-bottom:6px;}
 .lesson-breadcrumb{font-size:11px;color:var(--gray);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:8px;}
-
-/* === VIDEO EMBEBIDO === */
 .video-container{position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;margin-bottom:28px;background:#000;box-shadow:0 10px 30px rgba(37,99,235,.2);}
 .video-container iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;border-radius:12px;}
 .video-placeholder{background:linear-gradient(135deg,#0F172A,#1E40AF);border-radius:12px;height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;margin-bottom:28px;box-shadow:0 10px 30px rgba(37,99,235,.2);}
@@ -60,6 +58,16 @@ a{color:inherit;text-decoration:none;}
 .video-placeholder p{font-size:14px;opacity:.8;color:#fff;}
 .lesson-text{color:#374151;font-size:15px;line-height:1.7;white-space:pre-line;}
 .lesson-text p{margin-bottom:14px;}
+
+/* === MATERIALES === */
+.materials-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;}
+.material-card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:all .15s;}
+.material-card:hover{border-color:var(--blue);background:#F8FAFF;transform:translateY(-2px);box-shadow:0 4px 12px rgba(37,99,235,.1);}
+.material-icon{width:40px;height:40px;border-radius:8px;background:#EFF6FF;color:var(--blue);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.material-icon svg{width:20px;height:20px;}
+.material-info{flex:1;min-width:0;}
+.material-name{font-weight:600;font-size:14px;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.material-type{font-size:11px;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;margin-top:2px;}
 
 .lesson-actions{display:flex;justify-content:space-between;align-items:center;margin-top:32px;padding-top:24px;border-top:1px solid var(--border);gap:12px;flex-wrap:wrap;}
 .eval-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:32px;}
@@ -84,12 +92,23 @@ a{color:inherit;text-decoration:none;}
 .rating-stars svg{width:36px;height:36px;color:#E5E7EB;cursor:pointer;transition:all .15s;}
 .rating-stars svg.active{color:#F59E0B;transform:scale(1.08);}
 .loading-box{padding:80px 20px;text-align:center;color:var(--gray);}
+
+/* === MODAL MATERIAL === */
+#materialModal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:2000;padding:20px;display:none;}
+#materialModal .modal-inner{background:#fff;border-radius:12px;width:100%;height:100%;max-width:1200px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;}
+#materialModal .modal-header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--border);flex-shrink:0;gap:12px;}
+#materialModal .modal-title{font-family:'Lora',serif;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;}
+#materialModal .modal-body{flex:1;overflow:hidden;position:relative;background:#f0f0f0;}
+#materialModal iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+
 @media(max-width:900px){
   .layout{grid-template-columns:1fr;}
   .lesson-sidebar{position:static;height:auto;max-height:400px;}
   .lesson-main{padding:24px 20px;}
   .video-placeholder{height:220px;}
   .header-info .course-name{max-width:160px;}
+  #materialModal{padding:0;}
+  #materialModal .modal-inner{border-radius:0;}
 }
 </style>
 </head>
@@ -98,7 +117,7 @@ a{color:inherit;text-decoration:none;}
 <header class="header">
   <a href="index.html" class="logo">
     <img id="logoImg" src="https://lh3.google.com/u/0/d/1u5vC1YDhDtGKtCZlZZHJKR4Qp_B9rLmA=w1366-h633-iv1?auditContext=prefetch" alt="Punke" style="display:none;">
-    <span id="logoText">Punke Network Academy</span>
+    <span id="logoText">Punke</span>
   </a>
   <div class="header-info">
     <span class="course-name" id="headerCourseName">Curso</span>
@@ -119,8 +138,27 @@ a{color:inherit;text-decoration:none;}
   <main class="lesson-main" id="lessonMain"></main>
 </div>
 
+<!-- Modal para materiales -->
+<div id="materialModal" onclick="if(event.target===this) closeMaterialModal()">
+  <div class="modal-inner">
+    <div class="modal-header">
+      <div class="modal-title" id="materialModalTitle">Material</div>
+      <div style="display:flex;gap:8px;flex-shrink:0;">
+        <button onclick="openMaterialExternal()" class="btn btn-outline" style="padding:6px 12px;font-size:12px;">Abrir en nueva pestaña</button>
+        <button onclick="closeMaterialModal()" class="btn btn-primary" style="padding:6px 12px;font-size:12px;">Cerrar</button>
+      </div>
+    </div>
+    <div class="modal-body">
+      <iframe id="materialIframe" allowfullscreen></iframe>
+    </div>
+  </div>
+</div>
+
 <script>
-const CONFIG = { LOGO_URL: "https://lh3.google.com/u/0/d/1u5vC1YDhDtGKtCZlZZHJKR4Qp_B9rLmA=w1366-h633-iv1?auditContext=prefetch", API_URL: "https://script.google.com/macros/s/AKfycbwz1B8ojLLbxNWorlVn1VYQsZoqkmLYKa0wnyT1WdgOUgrTghQlPZ4d6oxDX-pEary83g/exec" };
+const CONFIG = {
+  LOGO_URL: "https://lh3.google.com/u/0/d/1u5vC1YDhDtGKtCZlZZHJKR4Qp_B9rLmA=w1366-h633-iv1?auditContext=prefetch",
+  API_URL: "https://script.google.com/macros/s/AKfycbye5lann7O2UHNfudUbuZW3VLyi8XGqU0_w6z9dSPMKMnzV-rUatlDs6SRn6kUHDD4Yjw/exec"
+};
 if (CONFIG.LOGO_URL) {
   const img = document.getElementById('logoImg');
   img.src = CONFIG.LOGO_URL;
@@ -151,15 +189,15 @@ const DEMO_COURSES = {
   c2: { id:'c2', titulo:'Diseño UI/UX Profesional' },
   c3: { id:'c3', titulo:'Marketing Digital' },
   c4: { id:'c4', titulo:'Python para Data Science' },
- 5: { id:'c5', titulo:'Fotografía Profesional' },
+  c5: { id:'c5', titulo:'Fotografía Profesional' },
   c6: { id:'c6', titulo:'Excel Avanzado' }
 };
-/* corrección typo */
-DEMO_COURSES.c5 = { id:'c5', titulo:'Fotografía Profesional' };
-delete DEMO_COURSES[5];
 
-/* ===== Helpers de video ===== */
+function escapeHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
 
+/* ===== Video helpers ===== */
 function youtubeEmbed(url) {
   if (!url) return null;
   const trimmed = String(url).trim();
@@ -174,11 +212,76 @@ function youtubeEmbed(url) {
   return null;
 }
 
-function escapeHtml(s) {
-  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+/* ===== Material helpers ===== */
+function detectMaterialType(url) {
+  if (!url) return 'link';
+  const u = String(url).toLowerCase();
+  if (u.includes('docs.google.com/presentation') || u.includes('canva.com')) return 'slides';
+  if (u.includes('docs.google.com/document')) return 'doc';
+  if (u.includes('drive.google.com') || u.endsWith('.pdf')) return 'pdf';
+  if (u.includes('youtube.com') || u.includes('youtu.be')) return 'video';
+  return 'link';
 }
 
-/* Construye el HTML completo de una lección */
+function getPreviewUrl(url) {
+  if (!url) return null;
+  url = String(url).trim();
+
+  let m = url.match(/drive\.google\.com\/file\/d\/([^\/\?]+)/);
+  if (m) return `https://drive.google.com/file/d/${m[1]}/preview`;
+
+  m = url.match(/drive\.google\.com\/open\?id=([^&]+)/);
+  if (m) return `https://drive.google.com/file/d/${m[1]}/preview`;
+
+  m = url.match(/docs\.google\.com\/presentation\/d\/([^\/\?]+)/);
+  if (m) return `https://docs.google.com/presentation/d/${m[1]}/preview`;
+
+  m = url.match(/docs\.google\.com\/document\/d\/([^\/\?]+)/);
+  if (m) return `https://docs.google.com/document/d/${m[1]}/preview`;
+
+  m = url.match(/docs\.google\.com\/spreadsheets\/d\/([^\/\?]+)/);
+  if (m) return `https://docs.google.com/spreadsheets/d/${m[1]}/preview`;
+
+  m = url.match(/canva\.com\/design\/([^\/\?]+)/);
+  if (m) return `https://www.canva.com/design/${m[1]}/view?embed`;
+
+  m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/);
+  if (m) return `https://www.youtube-nocookie.com/embed/${m[1]}`;
+
+  return url;
+}
+
+let currentMaterialUrl = '';
+
+function openMaterialModal(mat) {
+  if (!mat || !mat.url) { alert('Material sin URL'); return; }
+  const previewUrl = getPreviewUrl(mat.url);
+  if (!previewUrl) { alert('URL inválida'); return; }
+  currentMaterialUrl = mat.url;
+  document.getElementById('materialModalTitle').textContent = mat.nombre || 'Material';
+  document.getElementById('materialIframe').src = previewUrl;
+  document.getElementById('materialModal').style.display = 'block';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeMaterialModal() {
+  document.getElementById('materialModal').style.display = 'none';
+  document.getElementById('materialIframe').src = 'about:blank';
+  document.body.style.overflow = '';
+  currentMaterialUrl = '';
+}
+
+function openMaterialExternal() {
+  if (currentMaterialUrl) window.open(currentMaterialUrl, '_blank');
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && document.getElementById('materialModal').style.display === 'block') {
+    closeMaterialModal();
+  }
+});
+
+/* ===== Contenido de la lección (video + texto, sin materiales) ==== */
 function buildLessonHtml(l) {
   let html = `<div class="lesson-breadcrumb">Lección</div><h1>${escapeHtml(l.titulo || 'Lección')}</h1>`;
   if (l.videoUrl) {
@@ -191,13 +294,11 @@ function buildLessonHtml(l) {
   } else {
     html += `<div class="video-placeholder"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><p>Esta lección no tiene video asignado</p></div>`;
   }
-  if (l.contenido) {
-    html += `<div class="lesson-text">${l.contenido}</div>`;
-  }
+  if (l.contenido) html += `<div class="lesson-text">${l.contenido}</div>`;
   return html;
 }
 
-/* Módulos por defecto (fallback si no hay nada en backend/localStorage) */
+/* Módulos por defecto */
 function buildDefaultModules() {
   const raw = [
     { id:'m1', title:'Módulo 1: Introducción', lessons:[
@@ -231,7 +332,8 @@ function buildDefaultModules() {
     lessons: m.lessons.map((l, li) => ({
       id: m.id + '-l' + (li + 1),
       title: l.titulo,
-      content: buildLessonHtml(l)
+      content: buildLessonHtml(l),
+      materiales: []
     }))
   }));
 }
@@ -249,7 +351,8 @@ async function loadModulesFromBackend() {
           lessons: (m.lecciones || []).map((l, li) => ({
             id: (m.id || 'm' + (mi + 1)) + '-l' + (li + 1),
             title: l.titulo || 'Lección ' + (li + 1),
-            content: buildLessonHtml(l)
+            content: buildLessonHtml(l),
+            materiales: Array.isArray(l.materiales) ? l.materiales : []
           }))
         }));
       }
@@ -263,7 +366,8 @@ async function loadModulesFromBackend() {
       lessons: (m.lecciones || []).map((l, li) => ({
         id: (m.id || 'm' + (mi + 1)) + '-l' + (li + 1),
         title: l.titulo || 'Lección ' + (li + 1),
-        content: buildLessonHtml(l)
+        content: buildLessonHtml(l),
+        materiales: Array.isArray(l.materiales) ? l.materiales : []
       }))
     }));
   }
@@ -376,7 +480,6 @@ async function loadCourseInfo() {
   ALL_LESSONS = MODULES.flatMap(m => m.lessons);
   TOTAL = ALL_LESSONS.length;
 
-  // Filtrar completados por IDs válidos
   const validIds = new Set(ALL_LESSONS.map(l => l.id));
   completed = new Set(Array.from(completed).filter(id => validIds.has(id)));
 
@@ -392,15 +495,17 @@ function renderMenu() {
   const evalUnlocked = completed.size === TOTAL;
   let html = '';
   MODULES.forEach(m => {
-    html += `<li class="module-item"><div class="module-head">${m.title}</div><ul class="lessons-list">`;
+    html += `<li class="module-item"><div class="module-head">${escapeHtml(m.title)}</div><ul class="lessons-list">`;
     m.lessons.forEach(l => {
       const done = completed.has(l.id);
       const active = l.id === currentLessonId;
+      const hasMat = l.materiales && l.materiales.length > 0;
       html += `<li class="lesson-item ${done?'completed':''} ${active?'active':''}" onclick="openLesson('${l.id}')">
         ${done
           ? '<svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>'
           : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></svg>'}
         <span>${escapeHtml(l.title)}</span>
+        ${hasMat ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:12px;height:12px;color:#6B7280;margin-left:auto;"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>' : ''}
       </li>`;
     });
     html += `</ul></li>`;
@@ -431,8 +536,39 @@ function openLesson(lessonId) {
   const prev = idx > 0 ? ALL_LESSONS[idx-1] : null;
   const next = idx < ALL_LESSONS.length-1 ? ALL_LESSONS[idx+1] : null;
 
+  let materialsHtml = '';
+  if (lesson.materiales && lesson.materiales.length > 0) {
+    materialsHtml = `
+      <div style="margin-top:32px;">
+        <h3>Materiales de la lección</h3>
+        <div class="materials-grid">
+          ${lesson.materiales.map((mat, matIdx) => {
+            const type = detectMaterialType(mat.url);
+            const typeLabel = { pdf:'PDF', slides:'Diapositivas', doc:'Documento', video:'Video', link:'Enlace' }[type] || 'Archivo';
+            const icon = type === 'slides'
+              ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>'
+              : type === 'video'
+                ? '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21"/></svg>'
+                : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
+            return `
+              <div class="material-card" data-mat-idx="${matIdx}">
+                <div class="material-icon">${icon}</div>
+                <div class="material-info">
+                  <div class="material-name">${escapeHtml(mat.nombre || 'Material')}</div>
+                  <div class="material-type">${typeLabel}</div>
+                </div>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
   main.innerHTML = `
     ${lesson.content}
+    ${materialsHtml}
     <div class="lesson-actions">
       <div>${prev ? `<button class="btn btn-outline" onclick="openLesson('${prev.id}')">Anterior</button>` : ''}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -443,6 +579,16 @@ function openLesson(lessonId) {
       </div>
     </div>
   `;
+
+  main.querySelectorAll('.material-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const matIdx = Number(card.dataset.matIdx);
+      if (lesson.materiales && lesson.materiales[matIdx]) {
+        openMaterialModal(lesson.materiales[matIdx]);
+      }
+    });
+  });
+
   renderMenu();
   window.scrollTo({ top:0, behavior:'smooth' });
 }
